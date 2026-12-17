@@ -76,7 +76,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
 const $=id=>document.getElementById(id);
 const M=[
  {k:'esrgan',name:'Real-ESRGAN compact',file:'models/realesr-general-x4v3_dn50.onnx',scale:4},
- {k:'span',name:'SPAN NomosUni 2x',file:'models/2xNomosUni_span_multijpg_fp32_opset17.onnx',scale:2},
+ {k:'span',name:'SPAN NomosUni 2x',file:'models/2xNomosUni_span_multijpg_fp32_opset17.onnx',scale:2,gpu:{name:'webgpu',preferredLayout:'NCHW'}},
 ];
 const ALL=[{k:'plain',name:'Plain resize (no AI)'},...M];
 const CW=640,CH=480,LONG=1600,TILE=256,PAD=12,MAXP=6,tick=()=>new Promise(r=>setTimeout(r,0));
@@ -112,7 +112,7 @@ function fromTensor(t){const [,,h,w]=t.dims,s=t.data,n=w*h,o=new Uint8ClampedArr
 async function toURL(img,W,H){let c=img;if(img instanceof ImageData){c=new OffscreenCanvas(img.width,img.height);c.getContext('2d').putImageData(img,0,0)}const o=new OffscreenCanvas(W,H),x=o.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,W,H);return URL.createObjectURL(await o.convertToBlob({type:'image/png'}))}
 async function session(m){
  const url=new URL(m.file,document.baseURI).href;
- if(navigator.gpu){try{const s=await ort.InferenceSession.create(url,{executionProviders:['webgpu']});backend[m.k]='GPU';return s}catch(e){backend[m.k]='processor (GPU failed: '+String(e.message||e).slice(0,60)+')'}}
+ if(navigator.gpu){try{const s=await ort.InferenceSession.create(url,{executionProviders:[m.gpu||'webgpu']});backend[m.k]='GPU';return s}catch(e){backend[m.k]='processor (GPU failed: '+String(e.message||e).slice(0,60)+')'}}
  const s=await ort.InferenceSession.create(url,{executionProviders:['wasm']});if(!backend[m.k])backend[m.k]='processor';return s;
 }
 async function run(){
@@ -155,7 +155,7 @@ function results(){
  $('res').innerHTML=rows.map(r=>{const p=r.n?Math.round(r.w/r.n*100):0;return `<div class="row"><div><b>${r.name}</b><small>won ${r.w} of ${r.n}${r.fn?`, faces ${r.fw} of ${r.fn}`:''}</small></div><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join('');
  const ms=k=>speed[k]&&speed[k].length?Math.round(speed[k].slice(1).concat(speed[k].length===1?speed[k]:[]).reduce((a,b)=>a+b,0)/Math.max(1,speed[k].length-1||1)):'';
  $('speed').innerHTML='<tr><th>Model</th><th>Ran on</th><th>Time per photo section</th></tr>'+M.map(m=>`<tr><td>${m.name}</td><td>${backend[m.k]}</td><td>${ms(m.k)} ms</td></tr>`).join('');
- const txt=['UPSCALE BAKEOFF v2 (640px sections, fit to screen)',`device: ${navigator.userAgent.match(/\(([^)]+)\)/)?.[1]||''} | ${gpuInfo}`,`crops: ${crops.length} (${crops.filter(c=>c.face).length} with faces), picks: ${pairs.length}`]
+ const txt=['UPSCALE BAKEOFF v2.1 (640px sections, fit to screen, SPAN GPU fix)',`device: ${navigator.userAgent.match(/\(([^)]+)\)/)?.[1]||''} | ${gpuInfo}`,`crops: ${crops.length} (${crops.filter(c=>c.face).length} with faces), picks: ${pairs.length}`]
   .concat(rows.map(r=>`${r.k}: won ${r.w}/${r.n}, ties ${r.t}, faces ${r.fw}/${r.fn}`))
   .concat(M.map(m=>`speed ${m.k}: ${ms(m.k)} ms per crop on ${backend[m.k]}`)).join('\n');
  $('out').value=txt;
