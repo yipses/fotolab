@@ -33,9 +33,3 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 https://github.com/Phhofm/models
 
 Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Used unchanged.
-
-## 4xNomosWebPhoto_RealPLKSR
-`bakeoff/models/4xNomosWebPhoto_RealPLKSR_fp32_opset17.onnx`, by Philip Hofmann.
-https://github.com/Phhofm/models
-
-Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Used unchanged.
