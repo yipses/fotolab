@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upscaler bake-off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efece6,#141311);--ink:light-dark(#171512,#f2eee8);--mute:light-dark(#6b645a,#a49c90);--line:light-dark(#d9d3c9,#2e2b27);--card:light-dark(#fbf9f5,#1d1b18);--sel:light-dark(#171512,#f2eee8);--good:light-dark(#2f6b3a,#8fd19e);--bad:light-dark(#a3321f,#ff9c87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:20px;margin:26px 0 8px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:64ch}
+.hide{display:none!important}
+.drop{display:grid;place-items:center;align-content:center;gap:4px;margin-top:22px;min-height:170px;border:2px dashed var(--line);border-radius:16px;background:var(--card);text-align:center;padding:24px;cursor:pointer}
+.drop b{font-size:19px}.drop span{color:var(--mute);font-size:15px}
+.btn{appearance:none;border:1px solid var(--sel);background:var(--sel);color:var(--bg);border-radius:999px;min-height:48px;padding:0 22px;font:inherit;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}.btn:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;width:0;background:var(--sel);transition:width .2s}
+.msg{font-size:15px;margin-top:8px;color:var(--mute)}.msg.err{color:var(--bad)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.pair figure{margin:0;position:relative;border-radius:12px;overflow:hidden;background:var(--line);line-height:0}
+.pair img{width:100%;height:auto;display:block;image-rendering:auto}
+.pair figure{cursor:pointer}.pair figure.orig img{image-rendering:pixelated}.pair figure.orig figcaption{background:#f2eee8;color:#171512}
+.pair figcaption{position:absolute;left:8px;top:8px;background:rgba(20,19,17,.75);color:#f2eee8;font:800 18px/1 Manrope,sans-serif;border-radius:999px;padding:7px 13px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.picks .btn{flex:1 1 120px}
+.count{color:var(--mute);font-size:15px}
+.res{margin-top:10px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:12px;align-items:center}
+.bar{height:16px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sel)}
+.row small{display:block;color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+textarea{width:100%;min-height:150px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
+</style></head><body>
+<main>
+ <h1>Upscaler bake-off</h1>
+ <p class="lede">Add a few of your own photos, ideally with faces. The page zooms into part of each one, enlarges it four different ways right on this device, then shows you two at a time. Pick the one you would rather print. Nothing is uploaded.</p>
+
+ <section id="s1">
+  <label class="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*"><b>Add 3 to 6 photos</b><span>Photos with people work best. JPG or PNG.</span></label>
+  <p class="msg" id="m1" aria-live="polite"></p>
+ </section>
+
+ <section id="s2" class="hide">
+  <h2>Enhancing on this device</h2>
+  <div class="prog"><i id="bar"></i></div><p class="msg" id="m2" aria-live="polite">Loading the AI runtime...</p>
+  <p class="msg">First time takes a while: it downloads about 65 MB of AI models. On a computer with a graphics chip each step takes seconds; without one, the last model can take a minute per photo.</p>
+ </section>
+
+ <section id="s3" class="hide">
+  <h2>Which would you rather print? <span class="count" id="cnt"></span></h2>
+  <p class="msg">Tap a photo to see the original before enlarging; tap again to go back.</p>
+  <div class="pair"><figure id="fA" role="button" tabindex="0" aria-pressed="false"><img id="iA" alt="Option 1"><figcaption id="cA">1</figcaption></figure><figure id="fB" role="button" tabindex="0" aria-pressed="false"><img id="iB" alt="Option 2"><figcaption id="cB">2</figcaption></figure></div>
+  <div class="picks"><button class="btn" id="pA">1 is better</button><button class="btn ghost" id="pS">Can't tell</button><button class="btn" id="pB">2 is better</button></div>
+ </section>
+
+ <section id="s4" class="hide">
+  <h2>Results</h2>
+  <div class="res" id="res"></div>
+  <div class="scroll"><table id="speed"></table></div>
+  <p class="msg">Copy this and paste it to Claude:</p>
+  <textarea id="out" readonly></textarea>
+  <button class="btn" id="copy">Copy results</button>
+ </section>
+ <footer>Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT). Models: <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a> compact (BSD), <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> and <a href="https://openmodeldb.info/models/4x-NomosWebPhoto-RealPLKSR">4xNomosWebPhoto RealPLKSR</a> by Philip Hofmann (CC BY 4.0).</footer>
+</main>
+<script src="ort.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const M=[
+ {k:'esrgan',name:'Real-ESRGAN compact',file:'models/realesr-general-x4v3_dn50.onnx',scale:4},
+ {k:'span',name:'SPAN NomosUni 2x',file:'models/2xNomosUni_span_multijpg_fp32_opset17.onnx',scale:2},
+ {k:'plksr',name:'RealPLKSR NomosWebPhoto 4x',file:'models/4xNomosWebPhoto_RealPLKSR_fp32_opset17.onnx',scale:4},
+];
+const ALL=[{k:'plain',name:'Plain resize (no AI)'},...M];
+const C=256,MAXP=6,tick=()=>new Promise(r=>setTimeout(r,0));
+let crops=[],pairs=[],at=0,votes={},speed={},backend={},gpuInfo='';
+const say=(el,t,err)=>{el.textContent=t;el.className='msg'+(err?' err':'')};
+
+function skinW(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(mx<.25||d/mx<.12||d/mx>.68)return 0;let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return h<50?1:0}
+async function cropOf(file){
+ const bm=await createImageBitmap(file);const s=Math.min(1,2400/Math.max(bm.width,bm.height)),w=Math.round(bm.width*s),h=Math.round(bm.height*s);
+ const cv=new OffscreenCanvas(w,h),x=cv.getContext('2d');x.drawImage(bm,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+ let n=0,sx=0,sy=0;for(let y=0;y<h;y+=3)for(let i=0;i<w;i+=3){const q=(y*w+i)*4;if(skinW(d[q]/255,d[q+1]/255,d[q+2]/255)){n++;sx+=i;sy+=y}}
+ let cx,cy,face=false;
+ if(n>(w*h/9)*.01){cx=sx/n;cy=sy/n;face=true}else{let best=-1;for(let y=0;y+C<=h;y+=64)for(let i=0;i+C<=w;i+=64){let e=0;for(let yy=y;yy<y+C;yy+=4)for(let xx=i;xx<i+C-4;xx+=4){const q=(yy*w+xx)*4;e+=Math.abs(d[q]-d[q+4])}if(e>best){best=e;cx=i+C/2;cy=y+C/2}}}
+ const x0=Math.max(0,Math.min(w-C,Math.round(cx-C/2))),y0=Math.max(0,Math.min(h-C,Math.round(cy-C/2)));bm.close&&bm.close();
+ return {name:file.name,face,px:x.getImageData(x0,y0,C,C)};
+}
+function toTensor(id){const {width:w,height:h,data:d}=id,f=new Float32Array(3*w*h),n=w*h;for(let i=0;i<n;i++){f[i]=d[i*4]/255;f[n+i]=d[i*4+1]/255;f[2*n+i]=d[i*4+2]/255}return new ort.Tensor('float32',f,[1,3,h,w])}
+function fromTensor(t){const [,,h,w]=t.dims,s=t.data,n=w*h,o=new Uint8ClampedArray(n*4);for(let i=0;i<n;i++){o[i*4]=s[i]*255+.5;o[i*4+1]=s[n+i]*255+.5;o[i*4+2]=s[2*n+i]*255+.5;o[i*4+3]=255}return new ImageData(o,w,h)}
+async function toURL(img,W){const c=new OffscreenCanvas(img.width,img.height);c.getContext('2d').putImageData(img,0,0);const o=new OffscreenCanvas(W,W),x=o.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(c,0,0,W,W);return URL.createObjectURL(await o.convertToBlob({type:'image/png'}))}
+async function session(m){
+ const url=new URL(m.file,document.baseURI).href;
+ if(navigator.gpu){try{const s=await ort.InferenceSession.create(url,{executionProviders:['webgpu']});backend[m.k]='GPU';return s}catch(e){backend[m.k]='processor (GPU failed: '+String(e.message||e).slice(0,60)+')'}}
+ const s=await ort.InferenceSession.create(url,{executionProviders:['wasm']});if(!backend[m.k])backend[m.k]='processor';return s;
+}
+async function run(){
+ $('s2').classList.remove('hide');
+ ort.env.wasm.wasmPaths=new URL('./',document.baseURI).href;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;
+ if(navigator.gpu){try{const a=await navigator.gpu.requestAdapter();gpuInfo=a?('GPU available'+(a.features.has('shader-f16')?', fp16':'')):'GPU API present, no adapter'}catch(e){gpuInfo='GPU error'}}else gpuInfo='no WebGPU';
+ const W=C*2,steps=crops.length*M.length;let done=0;
+ for(const c of crops){c.urls={plain:await toURL(c.px,W)};const o=new OffscreenCanvas(C,C);o.getContext('2d').putImageData(c.px,0,0);c.orig=URL.createObjectURL(await o.convertToBlob({type:'image/png'}))}
+ for(const m of M){
+  say($('m2'),`Loading ${m.name}...`);let s;
+  try{s=await session(m)}catch(e){say($('m2'),`Could not load ${m.name}: ${e.message||e}`,true);throw e}
+  speed[m.k]=[];
+  for(const c of crops){
+   say($('m2'),`Enhancing crop ${crops.indexOf(c)+1} of ${crops.length} with model ${M.indexOf(m)+1} of ${M.length} (${backend[m.k]})...`);await tick();
+   const t0=performance.now();let out;
+   try{const r=await s.run({[s.inputNames[0]]:toTensor(c.px)});out=r[s.outputNames[0]]}
+   catch(e){if(backend[m.k]==='GPU'){backend[m.k]='processor (GPU run failed)';s=await ort.InferenceSession.create(new URL(m.file,document.baseURI).href,{executionProviders:['wasm']});const r=await s.run({[s.inputNames[0]]:toTensor(c.px)});out=r[s.outputNames[0]]}else throw e}
+   const img=fromTensor(out.location&&out.location!=='cpu'?await out.getData():out);speed[m.k].push(performance.now()-t0);
+   c.urls[m.k]=await toURL(img,W);done++;$('bar').style.width=done/steps*100+'%';
+  }
+  try{await s.release()}catch(e){}
+ }
+ // all 6 pairs per crop, shuffled, random sides
+ const ks=ALL.map(a=>a.k);for(const c of crops)for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++)pairs.push(Math.random()<.5?[c,ks[i],ks[j]]:[c,ks[j],ks[i]]);
+ for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]]}
+ ALL.forEach(a=>votes[a.k]={w:0,l:0,t:0,fw:0,fn:0});
+ $('s2').classList.add('hide');$('s3').classList.remove('hide');show();
+}
+function show(){const [c,a,b]=pairs[at];$('iA').src=c.urls[a];$('iB').src=c.urls[b];['A','B'].forEach(s=>{$('f'+s).classList.remove('orig');$('f'+s).setAttribute('aria-pressed','false');$('c'+s).textContent=s==='A'?'1':'2'});$('cnt').textContent=`${at+1} of ${pairs.length}`}
+function flip(s){const [c,a,b]=pairs[at],f=$('f'+s),on=!f.classList.contains('orig');f.classList.toggle('orig',on);f.setAttribute('aria-pressed',on);$('i'+s).src=on?c.orig:c.urls[s==='A'?a:b];$('c'+s).textContent=on?'Original':(s==='A'?'1':'2')}
+['A','B'].forEach(s=>{$('f'+s).onclick=()=>flip(s);$('f'+s).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();flip(s)}}});
+function pick(r){const [c,a,b]=pairs[at];
+ if(r==='S'){votes[a].t++;votes[b].t++}else{const w=r==='A'?a:b,l=r==='A'?b:a;votes[w].w++;votes[l].l++;if(c.face){votes[w].fw++;votes[w].fn++;votes[l].fn++}}
+ at++;if(at<pairs.length)show();else results()}
+$('pA').onclick=()=>pick('A');$('pB').onclick=()=>pick('B');$('pS').onclick=()=>pick('S');
+document.addEventListener('keydown',e=>{if($('s3').classList.contains('hide'))return;if(e.key==='1'||e.key==='ArrowLeft')pick('A');else if(e.key==='2'||e.key==='ArrowRight')pick('B');else if(e.key===' '){e.preventDefault();pick('S')}});
+function results(){
+ $('s3').classList.add('hide');$('s4').classList.remove('hide');
+ const rows=ALL.map(a=>({...a,...votes[a.k],n:votes[a.k].w+votes[a.k].l})).sort((x,y)=>(y.w/(y.n||1))-(x.w/(x.n||1)));
+ $('res').innerHTML=rows.map(r=>{const p=r.n?Math.round(r.w/r.n*100):0;return `<div class="row"><div><b>${r.name}</b><small>won ${r.w} of ${r.n}${r.fn?`, faces ${r.fw} of ${r.fn}`:''}</small></div><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join('');
+ const ms=k=>speed[k]&&speed[k].length?Math.round(speed[k].slice(1).concat(speed[k].length===1?speed[k]:[]).reduce((a,b)=>a+b,0)/Math.max(1,speed[k].length-1||1)):'';
+ $('speed').innerHTML='<tr><th>Model</th><th>Ran on</th><th>Time per 256px crop</th></tr>'+M.map(m=>`<tr><td>${m.name}</td><td>${backend[m.k]}</td><td>${ms(m.k)} ms</td></tr>`).join('');
+ const txt=['UPSCALE BAKEOFF v1',`device: ${navigator.userAgent.match(/\(([^)]+)\)/)?.[1]||''} | ${gpuInfo}`,`crops: ${crops.length} (${crops.filter(c=>c.face).length} with faces), picks: ${pairs.length}`]
+  .concat(rows.map(r=>`${r.k}: won ${r.w}/${r.n}, ties ${r.t}, faces ${r.fw}/${r.fn}`))
+  .concat(M.map(m=>`speed ${m.k}: ${ms(m.k)} ms per crop on ${backend[m.k]}`)).join('\n');
+ $('out').value=txt;
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='Copied'}catch(e){$('out').select();$('copy').textContent='Select all and copy'}};
+$('file').onchange=async e=>{
+ const fs=[...e.target.files].filter(f=>f.type.startsWith('image/')).slice(0,MAXP);e.target.value='';
+ if(fs.length<2){say($('m1'),'Add at least 2 photos (3 to 6 is best).',true);return}
+ say($('m1'),'Picking zoomed-in areas...');crops=[];
+ for(const f of fs){try{crops.push(await cropOf(f))}catch(err){}}
+ if(!crops.length){say($('m1'),'Could not read those photos. Try JPG or PNG.',true);return}
+ $('s1').classList.add('hide');
+ try{await run()}catch(err){say($('m2'),'Something went wrong: '+(err.message||err),true)}
+};
+window.__bake={get votes(){return votes},get backend(){return backend},get speed(){return speed},pick,get pairs(){return pairs}};
+}
+</script>
+</body></html>
