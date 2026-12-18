@@ -57,7 +57,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
  <footer>Version 1.3. Face finder: <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> by Shiqi Yu (MIT). Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT).</footer>
 </main>
 <dialog id="dlg"><div class="lg"><div class="bar"><b id="lgName"></b><button class="btn" id="lgTog">Show original</button><button class="btn ghost" id="lgZoom">Actual size</button><button class="btn ghost" id="lgX">Close</button></div><div class="view" id="lgView"><img id="lgImg" alt=""></div></div></dialog>
-<script src="../bakeoff/ort.min.js"></script>
+<script src="../shared/ort.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -70,9 +70,9 @@ const WORD={sharp:'Sharp',soft:'Slightly soft',blurry:'Blurry'};
 let faceSess=null;const rows=[];
 const tick=()=>new Promise(r=>setTimeout(r,0));
 
-function wasmSetup(){ort.env.wasm.wasmPaths=new URL('../bakeoff/',document.baseURI).href;ort.env.wasm.numThreads=1}
+function wasmSetup(){ort.env.wasm.wasmPaths=new URL('../shared/',document.baseURI).href;ort.env.wasm.numThreads=1}
 async function getFace(){if(faceSess)return faceSess;wasmSetup();
- faceSess=await ort.InferenceSession.create(new URL('models/face_detection_yunet_2023mar.onnx',document.baseURI).href,{executionProviders:['wasm']});return faceSess}
+ faceSess=await ort.InferenceSession.create(new URL('../shared/models/face_detection_yunet_2023mar.onnx',document.baseURI).href,{executionProviders:['wasm']});return faceSess}
 // YuNet decoding, following OpenCV's FaceDetectorYN
 async function findFaces(cv){
  const s=await getFace(),w=cv.width,h=cv.height,k=640/Math.max(w,h),sw=Math.round(w*k),sh=Math.round(h*k);

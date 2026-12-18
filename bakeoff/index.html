@@ -70,13 +70,13 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
  </section>
  <footer>Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT). Models: <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a> compact (BSD), <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> by Philip Hofmann (CC BY 4.0).</footer>
 </main>
-<script src="ort.min.js"></script>
+<script src="../shared/ort.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const M=[
- {k:'esrgan',name:'Real-ESRGAN compact',file:'models/realesr-general-x4v3_dn50.onnx',scale:4},
- {k:'span',name:'SPAN NomosUni 2x',file:'models/2xNomosUni_span_multijpg_fp32_opset17.onnx',scale:2,gpu:{name:'webgpu',preferredLayout:'NCHW'}},
+ {k:'esrgan',name:'Real-ESRGAN compact',file:'../shared/models/realesr-general-x4v3_dn50.onnx',scale:4},
+ {k:'span',name:'SPAN NomosUni 2x',file:'../shared/models/2xNomosUni_span_multijpg_fp32_opset17.onnx',scale:2,gpu:{name:'webgpu',preferredLayout:'NCHW'}},
 ];
 const ALL=[{k:'plain',name:'Plain resize (no AI)'},...M];
 const CW=640,CH=480,LONG=1600,TILE=256,PAD=12,MAXP=6,tick=()=>new Promise(r=>setTimeout(r,0));
@@ -117,7 +117,7 @@ async function session(m){
 }
 async function run(){
  $('s2').classList.remove('hide');
- ort.env.wasm.wasmPaths=new URL('./',document.baseURI).href;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;
+ ort.env.wasm.wasmPaths=new URL('../shared/',document.baseURI).href;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||1):1;
  if(navigator.gpu){try{const a=await navigator.gpu.requestAdapter();gpuInfo=a?('GPU available'+(a.features.has('shader-f16')?', fp16':'')):'GPU API present, no adapter'}catch(e){gpuInfo='GPU error'}}else gpuInfo='no WebGPU';
  const steps=crops.length*M.length;let done=0;
  for(const c of crops){c.W=c.px.width*2;c.H=c.px.height*2;c.urls={plain:await toURL(c.px,c.W,c.H)};c.orig=await toURL(c.px,c.px.width,c.px.height)}
