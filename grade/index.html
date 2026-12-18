@@ -54,7 +54,6 @@ h2{font-size:15px;font-weight:600;color:var(--mute);margin:28px 0 10px}
 .ph .eb svg{width:20px;height:20px}.ph .eb:focus-visible{outline:3px solid #f2eee8;outline-offset:1px}.ph.orig .eb{display:none}
 .fx button.warn[aria-pressed=false]{background:#f2c46b;color:#171512;text-decoration:none}
 .fx button.busy{opacity:.7;pointer-events:none}
-.fx button.prog,.btn.prog{opacity:1;pointer-events:none;background:linear-gradient(90deg,#f2c46b var(--pct,0%),rgba(242,196,107,.4) var(--pct,0%));color:#171512;text-decoration:none;font-variant-numeric:tabular-nums}
 dialog.cmp{border:0;padding:0;background:#0d0c0b;color:#f2eee8;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
 dialog.cmp::backdrop{background:#0d0c0b}
 .cmp .lg{display:flex;flex-direction:column;height:100%}
@@ -65,7 +64,6 @@ dialog.cmp::backdrop{background:#0d0c0b}
 .cmp .view.full{display:block}.cmp .view.full img{max-width:none;max-height:none}
 .cmp .btn{background:#f2eee8;color:#171512;border-color:#f2eee8;min-height:40px;padding:0 14px}.cmp .btn.ghost{background:transparent;color:#f2eee8;border-color:#4a453f}
 .cmp .btn[aria-pressed=true]{background:#3ddc84;border-color:#3ddc84;color:#0c1a10}
-.cmp .seg.bm{background:transparent;border-color:#4a453f}.cmp .seg.bm button{color:#f2eee8;min-height:40px;padding:0 12px;font-variant-numeric:tabular-nums}.cmp .seg.bm button[aria-pressed=true]{background:#f2eee8;color:#171512}.cmp .seg.bm button.prog{background:linear-gradient(90deg,#f2c46b var(--pct,0%),rgba(242,196,107,.35) var(--pct,0%));color:#171512}.cmp .seg.hide{display:none}
 .cmp .note{padding:0 12px 10px;font-size:13px;color:#a49c90;margin:0}
 dialog.ced{border:0;border-radius:18px;padding:16px;background:var(--card);color:var(--ink);max-width:min(96vw,1000px);width:auto}
 dialog.ced::backdrop{background:rgba(0,0,0,.7)}
@@ -115,19 +113,19 @@ footer a{color:inherit}
    <div class="seg" id="crop" role="group" aria-labelledby="crl"><button data-c="off">Off</button><button data-c="4x6">4x6</button><button data-c="5x7">5x7</button><button data-c="sq">Square</button></div>
   </div>
   <p class="msg" id="fxmsg" aria-live="polite"></p>
-  <p class="tip">Press and hold a photo to see the original. Fix-ups put a tag on each photo they change; tap a tag to turn it off for that photo. With crop on, use the crop button on a photo to move or zoom its frame. Print ready checks each photo at print size (300 DPI): it enlarges photos that are too small, sharpens ones that look slightly soft, and offers to fix blurry ones. Use the magnifier on a photo to compare up close.</p>
+  <p class="tip">Press and hold a photo to see the original. Fix-ups put a tag on each photo they change; tap a tag to turn it off for that photo. With crop on, use the crop button on a photo to move or zoom its frame. Print ready checks each photo at print size (300 DPI): it enlarges photos that are too small, sharpens ones that look soft or blurry (more for blurry ones). Use the magnifier on a photo to compare up close.</p>
   <div class="grid" id="grid"></div>
 
   <div class="exp">
    <div class="row"><button class="btn" id="dl">Download</button><button class="btn ghost hide" id="cancel">Stop</button><button class="btn hide" id="svShare">Save to Photos</button><button class="btn ghost hide" id="svFile">Download again</button></div>
-   <p>Full size JPGs in a zip, named with the original name plus the style. Photos that Print ready enlarged or fixed are saved at print size (300 DPI). The date taken and camera stay in each photo; location is removed.</p>
+   <p>Full size JPGs in a zip, named with the original name plus the style. Photos that Print ready enlarged are saved at print size (300 DPI). The date taken and camera stay in each photo; location is removed.</p>
    <div class="prog hide" id="eprog"><i id="ebar"></i></div><p class="msg" id="emsg" aria-live="polite"></p>
   </div>
  </section>
  <dialog class="ced" id="ced" aria-label="Adjust crop"><div class="cbox" id="cbox"><img id="cimg" alt=""><div class="cframe" id="cframe"></div></div>
   <p id="chint">Drag to move. Pinch, scroll or use − and + to zoom.</p><p id="cres"></p>
   <div class="row"><div class="row"><button class="tog" id="cturn">Turn frame</button><button class="tog" id="cctr">Center on people</button><span class="seg"><button id="czo" aria-label="Zoom out">−</button><button id="czl" disabled style="min-width:64px;opacity:1">1.0×</button><button id="czi" aria-label="Zoom in">+</button></span></div><button class="btn" id="cdone">Done</button></div></dialog>
- <dialog class="cmp" id="cmp" aria-label="Compare up close"><div class="lg"><div class="bar"><b id="cmpName"></b><button class="btn" id="cmpTog">Show original</button><span class="seg bm hide" id="cmpB" role="group" aria-label="Blurry photo"><button data-b="none">As is</button><button data-b="sharp">Sharpen</button><button data-b="ai" id="cmpAI">AI fix</button></span><button class="btn ghost" id="cmpZoom">Actual size</button><button class="btn ghost" id="cmpX">Close</button></div><p class="note" id="cmpNote"></p><div class="view" id="cmpView"><img id="cmpImg" alt=""></div></div></dialog>
+ <dialog class="cmp" id="cmp" aria-label="Compare up close"><div class="lg"><div class="bar"><b id="cmpName"></b><button class="btn" id="cmpTog">Show original</button><button class="btn ghost" id="cmpZoom">Actual size</button><button class="btn ghost" id="cmpX">Close</button></div><p class="note" id="cmpNote"></p><div class="view" id="cmpView"><img id="cmpImg" alt=""></div></div></dialog>
  <details class="info hide" id="info"><summary>Check what camera data your photos carry</summary><div class="scroll"><table id="itab"></table></div><p class="tip">Read on this device only. Location shows only whether it is present, never where.</p></details>
  <footer>Uses <a href="https://github.com/jdeal/jpeg-js">jpeg-js</a> (BSD), <a href="https://github.com/MikeKovarik/exifr">exifr</a>, <a href="https://stuk.github.io/jszip/">JSZip</a> and <a href="https://github.com/alexcorvi/heic2any">heic2any</a> (MIT). Print ready uses <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT), the <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> face finder by Shiqi Yu (MIT), and <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> and <a href="https://openmodeldb.info/models/4x-NomosWebPhoto-RealPLKSR">4xNomosWebPhoto RealPLKSR</a> by Philip Hofmann (CC BY 4.0). <a href="../">Fotolab</a></footer>
 </main>
@@ -1480,15 +1478,14 @@ function drawGrid(){
   if(p.ready&&fixMatch&&p.match)tags.push(`<button data-fx="m" data-id="${p.id}" aria-pressed="${!!p.mOn}">${p.match.label}</button>`);
   const pc=p.ready&&pcNow(p);
   if(pc&&pc.low)tags.push(`<button data-fx="u" data-id="${p.id}" aria-pressed="${!!p.upOn}">Enlarged for print</button>`);
-  if(pc&&pc.verdict==='soft')tags.push(`<button data-fx="h" data-id="${p.id}" aria-pressed="${!!p.shOn}">Sharpened</button>`);
-  if(pc&&pc.verdict==='blurry')tags.push(p.fixing?`<button class="warn prog" data-fx="b" data-id="${p.id}" aria-pressed="false" style="--pct:${p.fixing.total?(100*p.fixing.done/p.fixing.total).toFixed(1):0}%">${fixLabel(p)}</button>`:`<button class="warn" data-fx="b" data-id="${p.id}" aria-pressed="${p.bMode!=='none'}">${p.bMode==='ai'?'AI blur fix':p.bMode==='sharp'?'Sharpened more':'Blurry: tap to fix'}</button>`);
+  if(pc&&pc.verdict!=='sharp')tags.push(`<button data-fx="h" data-id="${p.id}" aria-pressed="${!!p.shOn}">${pc.verdict==='blurry'?'Sharpened more':'Sharpened'}</button>`);
   return `<figure class="ph${p.ready&&p.urls[k]?'':' busy'}" data-id="${p.id}">${u?`<img alt="" src="${u}">`:''}${tags.length?`<div class="fx">${tags.join('')}</div>`:''}${p.ready?`<span class="chip">${SCENE[p.st.scene]}</span>`:''}${pc&&!pc.err?`<button class="eb" aria-label="Compare up close" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>`:''}${p.ready&&useCrop()?`<button class="cb" aria-label="Adjust crop" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>`:''}<button class="x" aria-label="Remove photo" data-id="${p.id}">×</button></figure>`}).join('');
  $('grid').querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(p){Object.values(p.urls).forEach(URL.revokeObjectURL)}photos=photos.filter(x=>x.id!==b.dataset.id);if(!photos.length){$('work').classList.add('hide');$('drop').classList.remove('small');say($('lmsg'),'')}drawGrid();drawStyles();styleThumbs();updDl()});
  $('grid').querySelectorAll('.ph').forEach(f=>{const p=photos.find(x=>x.id===f.dataset.id);if(!p||!p.ready)return;const img=f.querySelector('img');
   const show=o=>{if(!img)return;const u=o?p.orig:(p.urls[dkey(p)]||p.orig);img.src=u;f.classList.toggle('orig',o)};
   f.onpointerdown=e=>{if(e.target.closest('.x')||e.target.closest('.fx')||e.target.closest('.cb')||e.target.closest('.eb'))return;show(true)};['pointerup','pointerleave','pointercancel'].forEach(t=>f.addEventListener(t,()=>show(false)));f.oncontextmenu=e=>e.preventDefault()});
  $('grid').querySelectorAll('.cb').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(p&&p.urls[pkey(p)])openCrop(p)});
- $('grid').querySelectorAll('.fx button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(!p)return;const fx=b.dataset.fx;if(fx==='b'){openCmp(p);return}if(fx==='s')p.sOn=!p.sOn;else if(fx==='m')p.mOn=!p.mOn;else if(fx==='u')p.upOn=!p.upOn;else if(fx==='h')p.shOn=!p.shOn;refresh()});
+ $('grid').querySelectorAll('.fx button').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(!p)return;const fx=b.dataset.fx;if(fx==='s')p.sOn=!p.sOn;else if(fx==='m')p.mOn=!p.mOn;else if(fx==='u')p.upOn=!p.upOn;else if(fx==='h')p.shOn=!p.shOn;refresh()});
  $('grid').querySelectorAll('.eb').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(p)openCmp(p)});
  updDl();
 }
@@ -1514,7 +1511,7 @@ document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>{if(busyExport
 // ---------- print ready ----------
 const DPI=300,PRINT_IN={off:6,'4x6':6,'5x7':7,sq:5},LOWRES=.93; // under ~280 dpi counts as too few pixels
 const BCUT={face:{sharp:.55,blurry:.42},general:{sharp:.55,blurry:.28}},FLOOR=2e-4,MINFACE=40,MAINF=.4,BTILE=64,SOFT={amt:1.1,sig:1.0},BLURRY={amt:1.8,sig:1.4};
-const MODELS={face:'../shared/models/face_detection_yunet_2023mar.onnx',span:'../shared/models/2xNomosUni_span_multijpg_fp32_opset17.onnx',plksr:'../shared/models/4xNomosWebPhoto_RealPLKSR_fp32_opset17.onnx'};
+const MODELS={face:'../shared/models/face_detection_yunet_2023mar.onnx',span:'../shared/models/2xNomosUni_span_multijpg_fp32_opset17.onnx'};
 let ortP=null;const sess={},onGPU={};
 const ortLib=()=>ortP||(ortP=lib(new URL('../shared/ort.min.js',document.baseURI).href,'ort').then(o=>{o.env.wasm.wasmPaths=new URL('../shared/',document.baseURI).href;o.env.wasm.numThreads=1;return o}).catch(e=>{ortP=null;throw e}));
 async function model(k){if(sess[k])return sess[k];const o=await ortLib(),url=new URL(MODELS[k],document.baseURI).href;
@@ -1575,14 +1572,11 @@ async function printCheck(p){const g=geom(p);if(p.pc&&p.pc.sig===g.sig)return p.
  const low=g.long<g.N*LOWRES;let base;
  if(low){const reg=await region(p,g,1);base=toLong(await upscale('span',reg,2,256,12),g.N)}else base=await region(p,g,g.N/g.long);
  const faces=await findFaces(base),sc=bScore(base,faces);
- p.pc={sig:g.sig,low,faces,...sc,base,fix:null,N:g.N,long:g.long};if(p.upOn===undefined)p.upOn=true;if(p.shOn===undefined)p.shOn=true;if(p.bMode===undefined)p.bMode='none';return p.pc}
-async function fixBlur(p,onProg){const pc=p.pc;if(pc.fix)return pc.fix;const g=geom(p),k=Math.min(1,(g.N/2)/g.long),reg=await region(p,g,k);
- pc.fix=toLong(await upscale('plksr',reg,4,128,8,onProg),g.N);return pc.fix}
+ p.pc={sig:g.sig,low,faces,...sc,base,N:g.N,long:g.long};if(p.upOn===undefined)p.upOn=true;if(p.shOn===undefined)p.shOn=true;return p.pc}
 const pcNow=p=>fixPrint&&p.ready&&p.pc&&p.pc.sig===geom(p).sig?p.pc:null;
 // what Print ready will do to this photo on export
 function plan(p){const pc=pcNow(p);if(!pc)return null;
- if(pc.verdict==='blurry'&&p.bMode==='ai'&&pc.fix)return {cv:pc.fix,usm:null,what:'fix'};
- const k=pc.verdict==='soft'&&p.shOn?SOFT:pc.verdict==='blurry'&&p.bMode==='sharp'?BLURRY:null;
+ const k=!p.shOn?null:pc.verdict==='soft'?SOFT:pc.verdict==='blurry'?BLURRY:null;
  const cv=pc.low&&p.upOn?pc.base:null,usm=k?{amt:k.amt,sig:cv?k.sig:k.sig*Math.max(1,pc.long/pc.N)}:null;
  return cv||usm?{cv,usm,k,what:cv?(usm?'up+sharp':'up'):'sharp'}:null}
 let printBusy=false,printAgain=false;
@@ -1594,22 +1588,21 @@ async function runPrint(){if(printBusy){printAgain=true;return}printBusy=true;
    drawGrid();await tick()}
  }while(printAgain&&fixPrint)}finally{printBusy=false;if(fixPrint)fxSummary()}}
 function printSummary(){const ps=photos.filter(p=>p.ready),pcs=ps.map(pcNow);if(pcs.some(x=>!x))return 'Print ready: checking...';
- const up=ps.filter(p=>p.pc.low).length,soft=ps.filter(p=>p.pc.verdict==='soft').length,bl=ps.filter(p=>p.pc.verdict==='blurry').length,err=ps.filter(p=>p.pc.err).length,bits=[];
- if(up)bits.push(`${up} enlarged for print`);if(soft)bits.push(`${soft} sharpened`);if(bl)bits.push(`${bl} look${bl>1?'':'s'} blurry (tap the tag to fix)`);if(err)bits.push(`${err} could not be checked`);
+ const up=ps.filter(p=>p.pc.low).length,soft=ps.filter(p=>p.pc.verdict!=='sharp'&&!p.pc.err).length,err=ps.filter(p=>p.pc.err).length,bits=[];
+ if(up)bits.push(`${up} enlarged for print`);if(soft)bits.push(`${soft} sharpened`);if(err)bits.push(`${err} could not be checked`);
  return 'Print ready: '+(bits.length?bits.join(', ')+'.':`all ${ps.length} look sharp at print size.`)}
 
 // compare up close: original vs what Print ready makes, both in the chosen style, at print size
 let cmpP=null,cmpShow='after';const cmpURL={};
-async function cmpRender(p,which){const pc=p.pc,key=which+'|'+pc.sig+'|'+key0()+'|'+(which==='after'?[p.upOn,p.shOn,p.bMode,!!pc.fix].join():'');if(cmpURL[p.id]&&cmpURL[p.id][key])return cmpURL[p.id][key];
+async function cmpRender(p,which){const pc=p.pc,key=which+'|'+pc.sig+'|'+key0()+'|'+(which==='after'?[p.upOn,p.shOn].join():'');if(cmpURL[p.id]&&cmpURL[p.id][key])return cmpURL[p.id][key];
  let cv;if(which==='before'){const g=geom(p);cv=pc.low?toLong(resized(await region(p,g,1),g.b.w,g.b.h),g.N):pc.base;if(pc.low){const k=g.N/g.long;cv=resized(cv,Math.round(g.b.w*k),Math.round(g.b.h*k))}}
  else{const pl=plan(p);cv=pl&&pl.cv?pl.cv:pc.base;if(pl&&pl.usm){const c2=canvas(cv.width,cv.height);c2.getContext('2d').drawImage(cv,0,0);cv=c2;const id=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);usmApply(id.data,cv.width,cv.height,pl.k.amt,pl.k.sig);cv.getContext('2d').putImageData(id,0,0)}}
  const id=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height),u=await toURL({w:cv.width,h:cv.height,d:gradePx({w:cv.width,h:cv.height,d:id.data},p.st,style,level,optsOf(p))},.93);
  (cmpURL[p.id]=cmpURL[p.id]||{})[key]=u;return u}
 const key0=()=>style+'|'+level+'|'+fixMatch;
-function cmpLabel(p){const pl=plan(p);return !pl?'No change':pl.what==='fix'?'AI blur fix':pl.what==='up'?'Enlarged':pl.what==='sharp'?'Sharpened':'Enlarged and sharpened'}
+function cmpLabel(p){const pl=plan(p);return !pl?'No change':pl.what==='up'?'Enlarged':pl.what==='sharp'?'Sharpened':'Enlarged and sharpened'}
 async function cmpDraw(){const p=cmpP;if(!p)return;const pc=p.pc,after=cmpShow==='after';
  $('cmpName').textContent=`${p.name}: ${after?cmpLabel(p):'Original'}`;$('cmpTog').textContent=after?'Show original':'Show '+cmpLabel(p).toLowerCase();
- $('cmpB').classList.toggle('hide',pc.verdict!=='blurry');$('cmpB').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',p.bMode===b.dataset.b));if(p.fixing)fixPaint(p);else{$('cmpAI').classList.remove('prog');$('cmpAI').textContent='AI fix'}
  $('cmpNote').textContent=`Print size ${PRINT_IN[cropMode]===5?'5x5':PRINT_IN[cropMode]===7?'5x7':'4x6'} at 300 DPI. Sharpness ${pc.verdict==='sharp'?'good':pc.verdict==='soft'?'slightly soft':'blurry'} (${pc.mode==='face'?'judged on faces':'judged on the sharpest areas'}, score ${pc.score.toFixed(2)}).${pc.low?' This crop has too few pixels for a sharp print, so it is enlarged with AI.':''}`;
  const u=await cmpRender(p,cmpShow);if(cmpP===p&&(cmpShow==='after')===after)$('cmpImg').src=u}
 function cmpZoom(full){const v=$('cmpView');v.classList.toggle('full',full);$('cmpImg').style.width=full&&$('cmpImg').naturalWidth?($('cmpImg').naturalWidth/(window.devicePixelRatio||1))+'px':'';$('cmpZoom').textContent=full?'Fit to screen':'Actual size';
@@ -1617,23 +1610,7 @@ function cmpZoom(full){const v=$('cmpView');v.classList.toggle('full',full);$('c
 async function openCmp(p){if(!pcNow(p))return;cmpP=p;cmpShow=plan(p)?'after':'before';$('cmpImg').removeAttribute('src');$('cmp').showModal();cmpZoom(false);await cmpDraw()}
 const cmpFlip=()=>{if(!cmpP||!plan(cmpP))return;cmpShow=cmpShow==='after'?'before':'after';cmpDraw()};
 $('cmpTog').onclick=cmpFlip;$('cmpView').onclick=cmpFlip;$('cmpZoom').onclick=()=>cmpZoom(!$('cmpView').classList.contains('full'));$('cmpX').onclick=()=>$('cmp').close();
-$('cmpB').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=cmpP;if(!p||busyExport)return;setBMode(p,b.dataset.b)});
 $('cmp').addEventListener('close',()=>{cmpP=null;drawGrid()});
-// progress for Fix blur: a filling button with percent and time left
-function fixLabel(p){const f=p.fixing;if(!f)return '';if(!f.total)return 'Fixing blur: loading...';if(!f.done)return 'Fixing blur: starting...';
- const pct=Math.floor(100*f.done/f.total);let left='';
- if(f.done>=2){const per=(performance.now()-f.t1)/(f.done-1),s=Math.round(per*(f.total-f.done)/1000);left=s<60?`, about ${Math.max(5,Math.ceil(s/5)*5)} sec left`:`, about ${Math.round(s/60)} min left`}
- return `Fixing blur ${pct}%${left}`}
-function fixPaint(p){const f=p.fixing,pct=f&&f.total?(100*f.done/f.total).toFixed(1)+'%':'0%',lab=fixLabel(p);
- const bs=[...document.querySelectorAll(`.fx button[data-fx="b"][data-id="${p.id}"]`)];if(cmpP===p)bs.push($('cmpAI'));
- bs.forEach(b=>{b.classList.add('prog');b.style.setProperty('--pct',pct);b.textContent=lab})}
-// blurry photos: keep as is, sharpen, or AI fix (made once, then kept so you can flip back and forth)
-async function setBMode(p,m){p.bMode=m;if(cmpP===p){cmpShow=plan(p)?'after':'before';cmpDraw()}drawGrid();
- if(m!=='ai'||p.pc.fix||p.fixing)return;const pc=p.pc;
- p.fixing={done:0,total:0};fixPaint(p);
- try{await fixBlur(p,(d,t)=>{const f=p.fixing;f.total=t;f.done=d;if(d===1)f.t1=performance.now();fixPaint(p)})}catch(e){if(p.bMode==='ai')p.bMode='none';say($('fxmsg'),'Could not fix blur on this device: '+(e.message||e),'err')}
- p.fixing=null;$('cmpAI').classList.remove('prog');$('cmpAI').textContent='AI fix';
- if(cmpP===p){cmpShow=plan(p)?'after':'before';cmpDraw()}drawGrid()}
 $('fxP').onclick=()=>{if(busyExport)return;fixPrint=!fixPrint;$('fxP').setAttribute('aria-pressed',fixPrint);snap();refresh()};
 
 // ---------- export ----------
@@ -1671,7 +1648,6 @@ $('svShare').onclick=async()=>{if(!lastSave)return;try{await navigator.share({fi
 $('dl').onclick=async()=>{
  const list=photos.filter(p=>p.ready);if(!list.length||busyExport)return;
  if(fixPrint&&photos.some(p=>p.ready&&!pcNow(p))){say($('emsg'),'Print ready is still checking photos. Download will start when it is done...');while(printBusy||photos.some(p=>p.ready&&fixPrint&&!pcNow(p))){await new Promise(r=>setTimeout(r,300));if(!fixPrint)break;if(!printBusy&&photos.some(p=>p.ready&&!pcNow(p)))runPrint()}}
- if(photos.some(p=>p.fixing)){say($('emsg'),'Waiting for AI blur fix to finish. Download will start when it is done...');while(photos.some(p=>p.fixing))await new Promise(r=>setTimeout(r,300))}
  $('svShare').classList.add('hide');$('svFile').classList.add('hide');
  busyExport=true;stopFlag=false;updDl();$('cancel').classList.remove('hide');$('eprog').classList.remove('hide');
  const files=[],used=new Set(),fails=[];const t0=Date.now();
@@ -1704,7 +1680,7 @@ function snap(){try{localStorage.setItem(SAVEKEY,JSON.stringify({style,level,fix
 const start=d=>{if(d&&STYLES.some(s=>s[0]===d.style))style=d.style;if(d&&[0,1,2].includes(d.level))level=d.level;fixStraight=!!(d&&d.fixStraight);fixMatch=!!(d&&d.fixMatch);fixPrint=!(d&&d.fixPrint===false);$('fxP').setAttribute('aria-pressed',fixPrint);if(d&&['off','4x6','5x7','sq'].includes(d.cropMode))cropMode=d.cropMode;$('fxS').setAttribute('aria-pressed',fixStraight);$('fxM').setAttribute('aria-pressed',fixMatch);refresh()};
 let saved={};try{saved=JSON.parse(localStorage.getItem(SAVEKEY)||'{}')||{}}catch(e){}
 start(saved);
-window.__grade={get photos(){return photos},plan,setBMode,openCmp,geom,printCheck,fixBlur,runPrint,get printBusy(){return printBusy},onGPU};
+window.__grade={get photos(){return photos},plan,openCmp,geom,printCheck,runPrint,get printBusy(){return printBusy},onGPU};
 }
 </script>
 </body></html>
