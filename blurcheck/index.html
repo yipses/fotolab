@@ -42,9 +42,10 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
 <script>
 {
 const $=id=>document.getElementById(id);
-const PRINT=1800, MINFACE=40, TILE=64;
-// cutoffs calibrated on 33 test photos with added blur, saved as JPEG
-const CUT={face:{sharp:.40,blurry:.20},general:{sharp:.55,blurry:.28}};
+const PRINT=1800, MINFACE=40, TILE=64, MAIN=.4; // faces at least 40% as wide as the biggest count as main faces
+// whole-photo cutoffs calibrated on 33 test photos with added blur, saved as JPEG;
+// face cutoffs raised after real phone photos (night selfie judged blurry by eye scored 0.39)
+const CUT={face:{sharp:.55,blurry:.42},general:{sharp:.55,blurry:.28}};
 const FLOOR=2e-4; // edge-energy floor for whole-photo checks, so faint JPEG block edges don't read as detail
 let sess=null;const rows=[];
 
@@ -82,10 +83,10 @@ async function check(file){
  const cv=new OffscreenCanvas(W,H),x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,W,H);bm.close&&bm.close();
  const d=x.getImageData(0,0,W,H).data,Y=new Float32Array(W*H);for(let i=0;i<W*H;i++)Y[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;
  const faces=await findFaces(cv);const big=faces.filter(f=>f.w>=MINFACE);let mode,score,used=[],tiles=[];
- if(big.length){const mx=Math.max(...big.map(f=>f.w));let best=-1;
-  for(const f of big){if(f.w<.6*mx)continue;const x0=Math.max(0,Math.floor(f.x)),y0=Math.max(0,Math.floor(f.y)),x1=Math.min(W,Math.floor(f.x+f.w)),y1=Math.min(H,Math.floor(f.y+f.h));
-   const [r]=ratio(Y,W,x0,y0,x1-x0,y1-y0);f.score=r;used.push(f);if(r>best)best=r}
-  mode='face';score=best;
+ if(big.length){const mx=Math.max(...big.map(f=>f.w));let worst=2;
+  for(const f of big){if(f.w<MAIN*mx)continue;const x0=Math.max(0,Math.floor(f.x)),y0=Math.max(0,Math.floor(f.y)),x1=Math.min(W,Math.floor(f.x+f.w)),y1=Math.min(H,Math.floor(f.y+f.h));
+   const [r]=ratio(Y,W,x0,y0,x1-x0,y1-y0);f.score=r;used.push(f);if(r<worst)worst=r}
+  mode='face';score=worst;
  }else{const all=[];for(let ty=0;ty+TILE<=H;ty+=TILE)for(let tx=0;tx+TILE<=W;tx+=TILE){const [r,g]=ratio(Y,W,tx,ty,TILE,TILE,FLOOR);all.push({x:tx,y:ty,r,g})}
   const thr=pct(all.map(t=>t.g),60),tex=all.filter(t=>t.g>=thr&&t.g>1e-5);
   score=tex.length?pct(tex.map(t=>t.r),90):0;mode='general';const cut=tex.length?pct(tex.map(t=>t.r),80):1;tiles=tex.filter(t=>t.r>=cut);
@@ -104,9 +105,9 @@ function draw(r,canvas){const S=Math.min(1,900/Math.max(r.W,r.H)),w=Math.round(r
 const WORD={sharp:'Sharp',soft:'Slightly soft',blurry:'Blurry'};
 function card(){const el=document.createElement('div');el.className='card wait';el.innerHTML='<canvas></canvas><div class="info"><div class="verdict"><span class="dot"></span><span class="v">Checking...</span></div><small class="d"></small></div>';$('grid').append(el);return el}
 function fill(el,r){el.className='card '+r.verdict;draw(r,el.querySelector('canvas'));el.querySelector('.v').textContent=WORD[r.verdict];
- const n=r.faces.length,how=r.mode==='face'?`Judged ${r.used.length>1?r.used.length+' faces (best one)':'the face'}`:(r.small?`Faces too small to judge, judged the sharpest areas`:'No faces, judged the sharpest areas');
+ const n=r.faces.length,how=r.mode==='face'?`Judged ${r.used.length>1?r.used.length+' faces (the softest one decides)':'the face'}`:(r.small?`Faces too small to judge, judged the sharpest areas`:'No faces, judged the sharpest areas');
  el.querySelector('.d').textContent=`${how}. Score ${r.score.toFixed(2)} (sharp from ${CUT[r.mode].sharp.toFixed(2)}, blurry under ${CUT[r.mode].blurry.toFixed(2)}). Faces found: ${n}. ${r.name}`}
-function report(){$('rep').classList.remove('hide');$('out').value=['BLUR CHECK v1.1'].concat(rows.map(r=>`${r.name}: ${r.verdict} ${r.score.toFixed(3)} by ${r.mode}${r.small?' (faces too small)':''}, faces found ${r.faces.length}, size ${r.W}x${r.H}`)).join('\n')}
+function report(){$('rep').classList.remove('hide');$('out').value=['BLUR CHECK v1.2'].concat(rows.map(r=>`${r.name}: ${r.verdict} ${r.score.toFixed(3)} by ${r.mode}${r.small?' (faces too small)':''}, faces found ${r.faces.length}, size ${r.W}x${r.H}`)).join('\n')}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='Copied'}catch(e){$('out').select();$('copy').textContent='Select all and copy'}};
 $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('legend').hidden=false;
  const els=fs.map(()=>card());$('m').className='msg';
