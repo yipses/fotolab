@@ -16,28 +16,47 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
 .msg{font-size:15px;margin-top:8px;color:var(--mute)}.msg.err{color:var(--bad)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:18px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pic{position:relative;line-height:0}
 .card canvas{width:100%;height:auto;display:block;background:var(--line)}
+.pic .tag{position:absolute;left:8px;top:8px;background:rgba(20,19,17,.78);color:#f2eee8;font:800 13px/1 Manrope,sans-serif;border-radius:999px;padding:6px 10px}
+.pic .tag.on{background:#3ddc84;color:#0c1a10}
 .info{padding:10px 12px 12px}
-.verdict{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
-.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.sharp .dot{background:var(--good)}.soft .dot{background:var(--warn)}.blurry .dot{background:var(--bad)}.wait .dot{background:var(--line)}
+.verdict{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.verdict .after{font-weight:600;font-size:15px;color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.d-sharp{background:var(--good)}.d-soft{background:var(--warn)}.d-blurry{background:var(--bad)}.d-wait{background:var(--line)}
 .info small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .legend[hidden]{display:none}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:14px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:3px solid}
-.btn{appearance:none;border:1px solid var(--sel);background:var(--sel);color:var(--bg);border-radius:999px;min-height:44px;padding:0 20px;font:inherit;font-weight:800;cursor:pointer;margin-top:10px}
+.btn{appearance:none;border:1px solid var(--sel);background:var(--sel);color:var(--bg);border-radius:999px;min-height:44px;padding:0 18px;font:inherit;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+dialog{border:0;padding:0;background:#0d0c0b;color:#f2eee8;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+dialog::backdrop{background:#0d0c0b}
+.lg{display:flex;flex-direction:column;height:100%}
+.lg .bar{display:flex;gap:10px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.lg .bar b{flex:1;font-size:16px}
+.lg .view{flex:1;overflow:auto;display:grid;place-items:center;cursor:pointer}
+.lg img{max-width:100%;max-height:calc(100vh - 70px);display:block}
+.lg .view.full{display:block;place-items:initial}.lg .view.full img{max-width:none;max-height:none}
+.lg .btn{background:#f2eee8;color:#171512;border-color:#f2eee8}.lg .btn.ghost{background:transparent;color:#f2eee8;border-color:#4a453f}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
 </style></head><body>
 <main>
  <h1>Blur check</h1>
- <p class="lede">Add photos and this page says whether each one looks sharp, slightly soft or blurry when printed at 4x6. If it finds faces, it judges the faces; otherwise it judges the sharpest part of the photo, so a soft background or sky doesn't count against it. Nothing is uploaded.</p>
+ <p class="lede">Add photos and this page says whether each one looks sharp, slightly soft or blurry when printed at 4x6. If it finds faces, it judges the faces; otherwise it judges the sharpest part of the photo, so a soft background or sky doesn't count against it. Then try sharpening and compare. Nothing is uploaded.</p>
  <label class="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*"><b>Add photos</b><span>As many as you like. JPG, PNG or HEIC (where the browser supports it).</span></label>
  <p class="msg" id="m" aria-live="polite"></p>
+ <div class="top hide" id="top"><button class="btn" id="all">Sharpen all soft and blurry</button><span class="msg" id="m2" aria-live="polite"></span></div>
  <div class="legend" id="legend" hidden><span><i style="border-color:#3ddc84"></i>Face it judged</span><span><i style="border-color:#fff;opacity:.8"></i>Other face found</span><span><i style="border-color:#f2c46b;border-radius:2px"></i>Sharpest areas it judged (no faces)</span></div>
  <div class="grid" id="grid"></div>
- <section id="rep" class="hide"><p class="msg">Copy this and paste it to Claude:</p><textarea id="out" readonly></textarea><button class="btn" id="copy">Copy results</button></section>
- <footer>Version 1.2. Face finder: <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> by Shiqi Yu (MIT). Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT).</footer>
+ <section id="rep" class="hide"><p class="msg">Copy this and paste it to Claude:</p><textarea id="out" readonly></textarea><button class="btn" id="copy" style="margin-top:10px">Copy results</button></section>
+ <footer>Version 1.3. Face finder: <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> by Shiqi Yu (MIT). Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT).</footer>
 </main>
+<dialog id="dlg"><div class="lg"><div class="bar"><b id="lgName"></b><button class="btn" id="lgTog">Show original</button><button class="btn ghost" id="lgZoom">Actual size</button><button class="btn ghost" id="lgX">Close</button></div><div class="view" id="lgView"><img id="lgImg" alt=""></div></div></dialog>
 <script src="../bakeoff/ort.min.js"></script>
 <script>
 {
@@ -47,14 +66,16 @@ const PRINT=1800, MINFACE=40, TILE=64, MAIN=.4; // faces at least 40% as wide as
 // face cutoffs raised after real phone photos (night selfie judged blurry by eye scored 0.39)
 const CUT={face:{sharp:.55,blurry:.42},general:{sharp:.55,blurry:.28}};
 const FLOOR=2e-4; // edge-energy floor for whole-photo checks, so faint JPEG block edges don't read as detail
-let sess=null;const rows=[];
+const WORD={sharp:'Sharp',soft:'Slightly soft',blurry:'Blurry'};
+let faceSess=null;const rows=[];
+const tick=()=>new Promise(r=>setTimeout(r,0));
 
-async function getSess(){if(sess)return sess;ort.env.wasm.wasmPaths=new URL('../bakeoff/',document.baseURI).href;ort.env.wasm.numThreads=1;
- sess=await ort.InferenceSession.create(new URL('models/face_detection_yunet_2023mar.onnx',document.baseURI).href,{executionProviders:['wasm']});return sess}
-
+function wasmSetup(){ort.env.wasm.wasmPaths=new URL('../bakeoff/',document.baseURI).href;ort.env.wasm.numThreads=1}
+async function getFace(){if(faceSess)return faceSess;wasmSetup();
+ faceSess=await ort.InferenceSession.create(new URL('models/face_detection_yunet_2023mar.onnx',document.baseURI).href,{executionProviders:['wasm']});return faceSess}
 // YuNet decoding, following OpenCV's FaceDetectorYN
 async function findFaces(cv){
- const s=await getSess(),w=cv.width,h=cv.height,k=640/Math.max(w,h),sw=Math.round(w*k),sh=Math.round(h*k);
+ const s=await getFace(),w=cv.width,h=cv.height,k=640/Math.max(w,h),sw=Math.round(w*k),sh=Math.round(h*k);
  const c=new OffscreenCanvas(640,640),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,640,640);x.drawImage(cv,0,0,sw,sh);
  const d=x.getImageData(0,0,640,640).data,n=640*640,f=new Float32Array(3*n);
  for(let i=0;i<n;i++){f[i]=d[i*4+2];f[n+i]=d[i*4+1];f[2*n+i]=d[i*4]} // BGR, 0..255
@@ -78,43 +99,98 @@ function ratio(Y,W,x0,y0,w,h,floor=0){const y=new Float32Array(w*h);for(let r=0;
  const g0=grad2(y,w,h),g1=grad2(gblur(y,w,h),w,h);return [(g0-g1)/(g0+floor+1e-12),g0]}
 function pct(a,p){const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p/100,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)}
 
-async function check(file){
- const bm=await createImageBitmap(file);const k=Math.min(1,PRINT/Math.max(bm.width,bm.height)),W=Math.round(bm.width*k),H=Math.round(bm.height*k);
- const cv=new OffscreenCanvas(W,H),x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,W,H);bm.close&&bm.close();
- const d=x.getImageData(0,0,W,H).data,Y=new Float32Array(W*H);for(let i=0;i<W*H;i++)Y[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;
- const faces=await findFaces(cv);const big=faces.filter(f=>f.w>=MINFACE);let mode,score,used=[],tiles=[];
+// score a print-size canvas; face boxes are found once on the original and reused for the sharpened version
+function scoreOf(cv,faces){
+ const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data,Y=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++)Y[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;
+ const big=faces.filter(f=>f.w>=MINFACE);let mode,score,used=[],tiles=[],fs={};
  if(big.length){const mx=Math.max(...big.map(f=>f.w));let worst=2;
-  for(const f of big){if(f.w<MAIN*mx)continue;const x0=Math.max(0,Math.floor(f.x)),y0=Math.max(0,Math.floor(f.y)),x1=Math.min(W,Math.floor(f.x+f.w)),y1=Math.min(H,Math.floor(f.y+f.h));
-   const [r]=ratio(Y,W,x0,y0,x1-x0,y1-y0);f.score=r;used.push(f);if(r<worst)worst=r}
+  big.forEach((f,i)=>{if(f.w<MAIN*mx)return;const x0=Math.max(0,Math.floor(f.x)),y0=Math.max(0,Math.floor(f.y)),x1=Math.min(W,Math.floor(f.x+f.w)),y1=Math.min(H,Math.floor(f.y+f.h));
+   const [r]=ratio(Y,W,x0,y0,x1-x0,y1-y0);fs[faces.indexOf(f)]=r;used.push(f);if(r<worst)worst=r});
   mode='face';score=worst;
  }else{const all=[];for(let ty=0;ty+TILE<=H;ty+=TILE)for(let tx=0;tx+TILE<=W;tx+=TILE){const [r,g]=ratio(Y,W,tx,ty,TILE,TILE,FLOOR);all.push({x:tx,y:ty,r,g})}
   const thr=pct(all.map(t=>t.g),60),tex=all.filter(t=>t.g>=thr&&t.g>1e-5);
   score=tex.length?pct(tex.map(t=>t.r),90):0;mode='general';const cut=tex.length?pct(tex.map(t=>t.r),80):1;tiles=tex.filter(t=>t.r>=cut);
  }
- const c=CUT[mode],verdict=score>=c.sharp?'sharp':score>=c.blurry?'soft':'blurry';
- return {name:file.name,W,H,cv,faces,used,tiles,mode,score,verdict,small:faces.length&&!big.length};
+ const c=CUT[mode];return {mode,score,used,tiles,fs,verdict:score>=c.sharp?'sharp':score>=c.blurry?'soft':'blurry',small:faces.length>0&&!big.length};
 }
 
-function draw(r,canvas){const S=Math.min(1,900/Math.max(r.W,r.H)),w=Math.round(r.W*S),h=Math.round(r.H*S);canvas.width=w;canvas.height=h;
- const x=canvas.getContext('2d');x.drawImage(r.cv,0,0,w,h);const lw=Math.max(2,w/220);
- for(const t of r.tiles){x.strokeStyle='rgba(242,196,107,.9)';x.lineWidth=lw*.7;x.strokeRect(t.x*S,t.y*S,TILE*S,TILE*S)}
- for(const f of r.faces){const u=r.used.includes(f);x.beginPath();x.ellipse((f.x+f.w/2)*S,(f.y+f.h/2)*S,f.w*S*.62,f.h*S*.62,0,0,7);
-  x.lineWidth=u?lw*1.6:lw;x.strokeStyle='rgba(0,0,0,.55)';x.stroke();x.strokeStyle=u?'#3ddc84':'rgba(255,255,255,.85)';x.lineWidth=u?lw:lw*.6;x.stroke();
-  if(u){x.font=`800 ${Math.round(lw*7)}px Manrope,sans-serif`;const t=f.score.toFixed(2),tx=(f.x+f.w/2)*S,ty=(f.y-f.h*.15)*S;x.textAlign='center';x.lineWidth=lw*1.5;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(t,tx,Math.max(lw*7,ty));x.fillStyle='#3ddc84';x.fillText(t,tx,Math.max(lw*7,ty))}}
+async function check(file){
+ const bm=await createImageBitmap(file);const k=Math.min(1,PRINT/Math.max(bm.width,bm.height)),W=Math.round(bm.width*k),H=Math.round(bm.height*k);
+ const cv=new OffscreenCanvas(W,H),x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,W,H);bm.close&&bm.close();
+ const faces=await findFaces(cv);return {name:file.name,W,H,cv,faces,before:scoreOf(cv,faces),after:null,sharp:null,showing:'before'};
 }
-const WORD={sharp:'Sharp',soft:'Slightly soft',blurry:'Blurry'};
-function card(){const el=document.createElement('div');el.className='card wait';el.innerHTML='<canvas></canvas><div class="info"><div class="verdict"><span class="dot"></span><span class="v">Checking...</span></div><small class="d"></small></div>';$('grid').append(el);return el}
-function fill(el,r){el.className='card '+r.verdict;draw(r,el.querySelector('canvas'));el.querySelector('.v').textContent=WORD[r.verdict];
- const n=r.faces.length,how=r.mode==='face'?`Judged ${r.used.length>1?r.used.length+' faces (the softest one decides)':'the face'}`:(r.small?`Faces too small to judge, judged the sharpest areas`:'No faces, judged the sharpest areas');
- el.querySelector('.d').textContent=`${how}. Score ${r.score.toFixed(2)} (sharp from ${CUT[r.mode].sharp.toFixed(2)}, blurry under ${CUT[r.mode].blurry.toFixed(2)}). Faces found: ${n}. ${r.name}`}
-function report(){$('rep').classList.remove('hide');$('out').value=['BLUR CHECK v1.2'].concat(rows.map(r=>`${r.name}: ${r.verdict} ${r.score.toFixed(3)} by ${r.mode}${r.small?' (faces too small)':''}, faces found ${r.faces.length}, size ${r.W}x${r.H}`)).join('\n')}
+
+// print sharpening (unsharp mask on brightness only). Strength follows the verdict.
+// Tested: the SPAN upscaler does not remove blur, so it is kept for enlarging tight crops only.
+const USM={sharp:{amt:.6,sig:.8},soft:{amt:1.1,sig:1.0},blurry:{amt:1.8,sig:1.4}},THR=.012,CAP=.16;
+function kern(sig){const r=Math.ceil(sig*3),k=[];let t=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*sig*sig));k.push(v);t+=v}return k.map(v=>v/t)}
+function blurS(y,w,h,sig){const K=kern(sig),R=(K.length-1)/2,t=new Float32Array(w*h),o=new Float32Array(w*h);
+ for(let r=0;r<h;r++)for(let c=0;c<w;c++){let s=0;for(let j=-R;j<=R;j++)s+=K[j+R]*y[r*w+refl(c+j,w)];t[r*w+c]=s}
+ for(let r=0;r<h;r++)for(let c=0;c<w;c++){let s=0;for(let j=-R;j<=R;j++)s+=K[j+R]*t[refl(r+j,h)*w+c];o[r*w+c]=s}return o}
+async function sharpen(r){const t0=performance.now(),{amt,sig}=USM[r.before.verdict],W=r.W,H=r.H;
+ const id=r.cv.getContext('2d').getImageData(0,0,W,H),d=id.data,n=W*H,Y=new Float32Array(n);
+ for(let i=0;i<n;i++)Y[i]=(d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114)/255;
+ const B=blurS(Y,W,H,sig);
+ for(let i=0;i<n;i++){let e=Y[i]-B[i];const m=Math.abs(e);e=m<=THR?0:Math.sign(e)*Math.min(CAP,m-THR);const add=amt*e*255;
+  d[i*4]+=add;d[i*4+1]+=add;d[i*4+2]+=add}
+ const fin=new OffscreenCanvas(W,H);fin.getContext('2d').putImageData(id,0,0);
+ r.ms=Math.round(performance.now()-t0);r.how=`${r.before.verdict} strength`;r.sharp=fin;r.after=scoreOf(fin,r.faces);r.showing='after';
+}
+
+function draw(r,canvas){const src=r.showing==='after'?r.sharp:r.cv,sc=r.showing==='after'?r.after:r.before;
+ const S=Math.min(1,900/Math.max(r.W,r.H)),w=Math.round(r.W*S),h=Math.round(r.H*S);canvas.width=w;canvas.height=h;
+ const x=canvas.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const lw=Math.max(2,w/220);
+ for(const t of sc.tiles){x.strokeStyle='rgba(242,196,107,.9)';x.lineWidth=lw*.7;x.strokeRect(t.x*S,t.y*S,TILE*S,TILE*S)}
+ r.faces.forEach((f,i)=>{const u=sc.used.includes(f);x.beginPath();x.ellipse((f.x+f.w/2)*S,(f.y+f.h/2)*S,f.w*S*.62,f.h*S*.62,0,0,7);
+  x.lineWidth=u?lw*1.6:lw;x.strokeStyle='rgba(0,0,0,.55)';x.stroke();x.strokeStyle=u?'#3ddc84':'rgba(255,255,255,.85)';x.lineWidth=u?lw:lw*.6;x.stroke();
+  if(u){x.font=`800 ${Math.round(lw*7)}px Manrope,sans-serif`;const t=sc.fs[i].toFixed(2),tx=(f.x+f.w/2)*S,ty=(f.y-f.h*.15)*S;x.textAlign='center';x.lineWidth=lw*1.5;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(t,tx,Math.max(lw*7,ty));x.fillStyle='#3ddc84';x.fillText(t,tx,Math.max(lw*7,ty))}});
+}
+function how(r,sc){return sc.mode==='face'?`Judged ${sc.used.length>1?sc.used.length+' faces (the softest one decides)':'the face'}`:(sc.small?'Faces too small to judge, judged the sharpest areas':'No faces, judged the sharpest areas')}
+function card(){const el=document.createElement('div');el.className='card';
+ el.innerHTML='<div class="pic"><canvas></canvas><span class="tag hide"></span></div><div class="info"><div class="verdict"><span class="dot d-wait"></span><span class="v">Checking...</span><span class="after"></span></div><small class="d"></small><div class="acts hide"><button class="btn sh">Sharpen</button><button class="btn ghost tg hide">Show original</button><button class="btn ghost lgb">View large</button></div></div>';
+ $('grid').append(el);return el}
+function fill(el,r){
+ const b=r.before,a=r.after;draw(r,el.querySelector('canvas'));
+ el.querySelector('.verdict .dot').className='dot d-'+b.verdict;el.querySelector('.v').textContent=WORD[b.verdict];
+ el.querySelector('.after').innerHTML=a?`&rarr; sharpened: <span class="dot d-${a.verdict}"></span> ${WORD[a.verdict]} ${a.score.toFixed(2)}`:'';
+ el.querySelector('.d').textContent=`${how(r,b)}. Score ${b.score.toFixed(2)}${a?' before, '+a.score.toFixed(2)+' after':''} (sharp from ${CUT[b.mode].sharp.toFixed(2)}, blurry under ${CUT[b.mode].blurry.toFixed(2)}). Faces found: ${r.faces.length}. ${r.name}`;
+ const tag=el.querySelector('.tag');if(a){tag.classList.remove('hide');tag.textContent=r.showing==='after'?'Sharpened':'Original';tag.classList.toggle('on',r.showing==='after')}
+ el.querySelector('.acts').classList.remove('hide');const sh=el.querySelector('.sh');
+ if(a){sh.classList.add('hide');el.querySelector('.tg').classList.remove('hide');el.querySelector('.tg').textContent=r.showing==='after'?'Show original':'Show sharpened'}
+ else if(b.verdict==='sharp'){sh.classList.add('ghost');sh.textContent='Sharpen anyway'}
+}
+async function doSharpen(r,el){const sh=el.querySelector('.sh');sh.disabled=true;sh.textContent='Sharpening...';
+ try{await sharpen(r);fill(el,r);report()}catch(err){sh.disabled=false;sh.textContent='Sharpen';el.querySelector('.d').textContent='Sharpening failed: '+(err.message||err)}}
+function toggle(r,el){if(!r.after)return;r.showing=r.showing==='after'?'before':'after';fill(el,r)}
+function wire(el,r){el.querySelector('.sh').onclick=()=>doSharpen(r,el);el.querySelector('.tg').onclick=()=>toggle(r,el);
+ el.querySelector('canvas').onclick=()=>toggle(r,el);el.querySelector('.lgb').onclick=()=>openLarge(r,el)}
+
+let lgR=null,lgEl=null;const urls=new Map();
+async function urlOf(cv){if(urls.has(cv))return urls.get(cv);const u=URL.createObjectURL(await cv.convertToBlob({type:'image/jpeg',quality:.95}));urls.set(cv,u);return u}
+async function lgShow(){const after=lgR.after&&lgR.showing==='after',u=await urlOf(after?lgR.sharp:lgR.cv);if(after!==(lgR.after&&lgR.showing==='after'))return;$('lgImg').src=u;
+ $('lgName').textContent=`${lgR.name}: ${after?'Sharpened':'Original'}`;$('lgTog').classList.toggle('hide',!lgR.after);$('lgTog').textContent=after?'Show original':'Show sharpened'}
+function setZoom(full){const v=$('lgView'),im=$('lgImg');v.classList.toggle('full',full);im.style.width=full?(lgR.W/(window.devicePixelRatio||1))+'px':'';$('lgZoom').textContent=full?'Fit to screen':'Actual size';
+ if(full){v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}}
+async function openLarge(r,el){lgR=r;lgEl=el;await lgShow();$('dlg').showModal();setZoom(false)}
+$('lgZoom').onclick=()=>setZoom(!$('lgView').classList.contains('full'));
+const lgFlip=()=>{if(!lgR||!lgR.after)return;lgR.showing=lgR.showing==='after'?'before':'after';lgShow();fill(lgEl,lgR)};
+$('lgTog').onclick=lgFlip;$('lgView').onclick=lgFlip;$('lgX').onclick=()=>$('dlg').close();
+
+function report(){$('rep').classList.remove('hide');$('out').value=['BLUR CHECK v1.3 (print sharpening)'].concat(rows.map(r=>{const b=r.before,a=r.after;
+ return `${r.name}: ${b.verdict} ${b.score.toFixed(3)} by ${b.mode}${b.small?' (faces too small)':''}, faces found ${r.faces.length}, size ${r.W}x${r.H}`+(a?` | sharpened: ${a.verdict} ${a.score.toFixed(3)} in ${r.ms} ms (${r.how})`:'')})).join('\n')}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('copy').textContent='Copied'}catch(e){$('out').select();$('copy').textContent='Select all and copy'}};
+const cards=new Map();
+$('all').onclick=async()=>{const todo=rows.filter(r=>!r.after&&r.before.verdict!=='sharp');if(!todo.length){$('m2').textContent='Nothing soft or blurry left to sharpen.';return}
+ $('all').disabled=true;for(let i=0;i<todo.length;i++){$('m2').textContent=`Sharpening ${i+1} of ${todo.length}...`;await doSharpen(todo[i],cards.get(todo[i]))}
+ $('all').disabled=false;$('m2').textContent=`Done. Tap a photo to switch between original and sharpened. View large, then Actual size, shows every pixel.`};
 $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('legend').hidden=false;
  const els=fs.map(()=>card());$('m').className='msg';
- for(let i=0;i<fs.length;i++){$('m').textContent=`Checking ${i+1} of ${fs.length}...`;await new Promise(r=>setTimeout(r,0));
-  try{const r=await check(fs[i]);rows.push(r);fill(els[i],r)}catch(err){els[i].querySelector('.v').textContent='Could not read this photo';els[i].querySelector('.d').textContent=fs[i].name+': '+(err.message||err)}}
- $('m').textContent='Done. Green circle: the face it judged. White circle: other faces it found. Yellow squares: the areas it judged when there were no faces.';report()};
-window.__blur={rows,check};
+ for(let i=0;i<fs.length;i++){$('m').textContent=`Checking ${i+1} of ${fs.length}...`;await tick();
+  try{const r=await check(fs[i]);rows.push(r);cards.set(r,els[i]);fill(els[i],r);wire(els[i],r)}catch(err){els[i].querySelector('.v').textContent='Could not read this photo';els[i].querySelector('.d').textContent=fs[i].name+': '+(err.message||err)}}
+ $('m').textContent='Done. Green circle: the face it judged. White circle: other faces it found. Yellow squares: the areas it judged when there were no faces.';
+ $('top').classList.remove('hide');report()};
+window.__blur={rows,check,sharpen};
 }
 </script>
 </body></html>
