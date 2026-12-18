@@ -54,6 +54,7 @@ h2{font-size:15px;font-weight:600;color:var(--mute);margin:28px 0 10px}
 .ph .eb svg{width:20px;height:20px}.ph .eb:focus-visible{outline:3px solid #f2eee8;outline-offset:1px}.ph.orig .eb{display:none}
 .fx button.warn[aria-pressed=false]{background:#f2c46b;color:#171512;text-decoration:none}
 .fx button.busy{opacity:.7;pointer-events:none}
+.fx button.prog,.btn.prog{opacity:1;pointer-events:none;background:linear-gradient(90deg,#f2c46b var(--pct,0%),rgba(242,196,107,.4) var(--pct,0%));color:#171512;text-decoration:none;font-variant-numeric:tabular-nums}
 dialog.cmp{border:0;padding:0;background:#0d0c0b;color:#f2eee8;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
 dialog.cmp::backdrop{background:#0d0c0b}
 .cmp .lg{display:flex;flex-direction:column;height:100%}
@@ -1242,6 +1243,8 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 const CANVAS_MAX=isIOS?16000000:120000000;
 const isHeic=f=>/hei[cf]/i.test(f.type)||/\.(heic|heif)$/i.test(f.name);
 const tick=()=>new Promise(r=>setTimeout(r,0));
+// lets the screen repaint (for progress); the timer keeps it going in a background tab
+const paintTick=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;setTimeout(r,0)}};requestAnimationFrame(go);setTimeout(go,100)});
 function lib(url,name){return new Promise((ok,no)=>{if(window[name])return ok(window[name]);const s=document.createElement('script');s.src=url;s.onload=()=>window[name]?ok(window[name]):no(new Error(name));s.onerror=()=>no(new Error(name));document.head.appendChild(s)})}
 let heicP=null,exifP=null,zipP=null;
 const heicLib=()=>heicP||(heicP=lib(new URL('../shared/lib/heic2any.min.js',document.baseURI).href,'heic2any').catch(e=>{heicP=null;throw e}));
@@ -1477,7 +1480,7 @@ function drawGrid(){
   const pc=p.ready&&pcNow(p);
   if(pc&&pc.low)tags.push(`<button data-fx="u" data-id="${p.id}" aria-pressed="${!!p.upOn}">Enlarged for print</button>`);
   if(pc&&pc.verdict==='soft')tags.push(`<button data-fx="h" data-id="${p.id}" aria-pressed="${!!p.shOn}">Sharpened</button>`);
-  if(pc&&pc.verdict==='blurry')tags.push(`<button class="warn" data-fx="b" data-id="${p.id}" aria-pressed="${!!p.fixOn}">${p.fixOn?'Blur fixed':'Blurry: tap to fix'}</button>`);
+  if(pc&&pc.verdict==='blurry')tags.push(p.fixing?`<button class="warn prog" data-fx="b" data-id="${p.id}" aria-pressed="false" style="--pct:${p.fixing.total?(100*p.fixing.done/p.fixing.total).toFixed(1):0}%">${fixLabel(p)}</button>`:`<button class="warn" data-fx="b" data-id="${p.id}" aria-pressed="${!!p.fixOn}">${p.fixOn?'Blur fixed':'Blurry: tap to fix'}</button>`);
   return `<figure class="ph${p.ready&&p.urls[k]?'':' busy'}" data-id="${p.id}">${u?`<img alt="" src="${u}">`:''}${tags.length?`<div class="fx">${tags.join('')}</div>`:''}${p.ready?`<span class="chip">${SCENE[p.st.scene]}</span>`:''}${pc&&!pc.err?`<button class="eb" aria-label="Compare up close" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>`:''}${p.ready&&useCrop()?`<button class="cb" aria-label="Adjust crop" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>`:''}<button class="x" aria-label="Remove photo" data-id="${p.id}">×</button></figure>`}).join('');
  $('grid').querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(p){Object.values(p.urls).forEach(URL.revokeObjectURL)}photos=photos.filter(x=>x.id!==b.dataset.id);if(!photos.length){$('work').classList.add('hide');$('drop').classList.remove('small');say($('lmsg'),'')}drawGrid();drawStyles();styleThumbs();updDl()});
  $('grid').querySelectorAll('.ph').forEach(f=>{const p=photos.find(x=>x.id===f.dataset.id);if(!p||!p.ready)return;const img=f.querySelector('img');
@@ -1533,10 +1536,10 @@ async function region(p,g,k){const bm=await bitmapOf(p.file),W=bm.width,H=bm.hei
 function resized(cv,w,h){if(cv.width===w&&cv.height===h)return cv;const o=canvas(w,h),x=o.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cv,0,0,w,h);return o}
 function toT(o,id){const {width:w,height:h,data:d}=id,f=new Float32Array(3*w*h),n=w*h;for(let i=0;i<n;i++){f[i]=d[i*4]/255;f[n+i]=d[i*4+1]/255;f[2*n+i]=d[i*4+2]/255}return new o.Tensor('float32',f,[1,3,h,w])}
 function fromT(t,s){const [,,h,w]=t.dims,n=w*h,o=new Uint8ClampedArray(n*4);for(let i=0;i<n;i++){o[i*4]=s[i]*255+.5;o[i*4+1]=s[n+i]*255+.5;o[i*4+2]=s[2*n+i]*255+.5;o[i*4+3]=255}return new ImageData(o,w,h)}
-async function upscale(k,cv,scale,T,P){const o=await ortLib(),s=await model(k),w=cv.width,h=cv.height,sx=cv.getContext('2d',{willReadFrequently:true}),out=canvas(w*scale,h*scale),ox=out.getContext('2d');
+async function upscale(k,cv,scale,T,P,onProg){const o=await ortLib(),s=await model(k),w=cv.width,h=cv.height,sx=cv.getContext('2d',{willReadFrequently:true}),out=canvas(w*scale,h*scale),ox=out.getContext('2d'),total=Math.ceil(w/T)*Math.ceil(h/T);let done=0;if(onProg)onProg(0,total);
  for(let ty=0;ty<h;ty+=T)for(let tx=0;tx<w;tx+=T){const tw=Math.min(T,w-tx),th=Math.min(T,h-ty),x0=Math.max(0,tx-P),y0=Math.max(0,ty-P),x1=Math.min(w,tx+tw+P),y1=Math.min(h,ty+th+P);
   const r=await s.run({[s.inputNames[0]]:toT(o,sx.getImageData(x0,y0,x1-x0,y1-y0))}),t=r[s.outputNames[0]],img=fromT(t,t.location&&t.location!=='cpu'?await t.getData():t.data);
-  const tc=canvas(img.width,img.height);tc.getContext('2d').putImageData(img,0,0);ox.drawImage(tc,(tx-x0)*scale,(ty-y0)*scale,tw*scale,th*scale,tx*scale,ty*scale,tw*scale,th*scale);await tick()}
+  const tc=canvas(img.width,img.height);tc.getContext('2d').putImageData(img,0,0);ox.drawImage(tc,(tx-x0)*scale,(ty-y0)*scale,tw*scale,th*scale,tx*scale,ty*scale,tw*scale,th*scale);done++;if(onProg){onProg(done,total);await paintTick()}else await tick()}
  return out}
 const toLong=(cv,L)=>{const k=L/Math.max(cv.width,cv.height);return k<1?resized(cv,Math.round(cv.width*k),Math.round(cv.height*k)):cv};
 // YuNet face finder, decoded as in OpenCV's FaceDetectorYN
@@ -1572,8 +1575,8 @@ async function printCheck(p){const g=geom(p);if(p.pc&&p.pc.sig===g.sig)return p.
  if(low){const reg=await region(p,g,1);base=toLong(await upscale('span',reg,2,256,12),g.N)}else base=await region(p,g,g.N/g.long);
  const faces=await findFaces(base),sc=bScore(base,faces);
  p.pc={sig:g.sig,low,faces,...sc,base,fix:null,N:g.N,long:g.long};if(p.upOn===undefined)p.upOn=true;if(p.shOn===undefined)p.shOn=true;if(p.fixOn===undefined)p.fixOn=false;return p.pc}
-async function fixBlur(p){const pc=p.pc;if(pc.fix)return pc.fix;const g=geom(p),k=Math.min(1,(g.N/2)/g.long),reg=await region(p,g,k);
- pc.fix=toLong(await upscale('plksr',reg,4,128,8),g.N);return pc.fix}
+async function fixBlur(p,onProg){const pc=p.pc;if(pc.fix)return pc.fix;const g=geom(p),k=Math.min(1,(g.N/2)/g.long),reg=await region(p,g,k);
+ pc.fix=toLong(await upscale('plksr',reg,4,128,8,onProg),g.N);return pc.fix}
 const pcNow=p=>fixPrint&&p.ready&&p.pc&&p.pc.sig===geom(p).sig?p.pc:null;
 // what Print ready will do to this photo on export
 function plan(p){const pc=pcNow(p);if(!pc)return null;
@@ -1604,7 +1607,7 @@ const key0=()=>style+'|'+level+'|'+fixMatch;
 function cmpLabel(p){const pl=plan(p);return !pl?'No change':pl.what==='fix'?'Blur fixed':pl.what==='up'?'Enlarged':pl.what==='sharp'?'Sharpened':'Enlarged and sharpened'}
 async function cmpDraw(){const p=cmpP;if(!p)return;const pc=p.pc,after=cmpShow==='after';
  $('cmpName').textContent=`${p.name}: ${after?cmpLabel(p):'Original'}`;$('cmpTog').textContent=after?'Show original':'Show '+cmpLabel(p).toLowerCase();
- $('cmpFix').classList.toggle('hide',pc.verdict!=='blurry');$('cmpFix').setAttribute('aria-pressed',!!p.fixOn);$('cmpFix').textContent=p.fixOn?'Blur fixed':'Fix blur';
+ $('cmpFix').classList.toggle('hide',pc.verdict!=='blurry');$('cmpFix').setAttribute('aria-pressed',!!p.fixOn);if(p.fixing)fixPaint(p);else{$('cmpFix').classList.remove('prog');$('cmpFix').textContent=p.fixOn?'Blur fixed':'Fix blur'}
  $('cmpNote').textContent=`Print size ${PRINT_IN[cropMode]===5?'5x5':PRINT_IN[cropMode]===7?'5x7':'4x6'} at 300 DPI. Sharpness ${pc.verdict==='sharp'?'good':pc.verdict==='soft'?'slightly soft':'blurry'} (${pc.mode==='face'?'judged on faces':'judged on the sharpest areas'}, score ${pc.score.toFixed(2)}).${pc.low?' This crop has too few pixels for a sharp print, so it is enlarged with AI.':''}`;
  const u=await cmpRender(p,cmpShow);if(cmpP===p&&(cmpShow==='after')===after)$('cmpImg').src=u}
 function cmpZoom(full){const v=$('cmpView');v.classList.toggle('full',full);$('cmpImg').style.width=full&&$('cmpImg').naturalWidth?($('cmpImg').naturalWidth/(window.devicePixelRatio||1))+'px':'';$('cmpZoom').textContent=full?'Fit to screen':'Actual size';
@@ -1614,10 +1617,18 @@ const cmpFlip=()=>{if(!cmpP||!plan(cmpP))return;cmpShow=cmpShow==='after'?'befor
 $('cmpTog').onclick=cmpFlip;$('cmpView').onclick=cmpFlip;$('cmpZoom').onclick=()=>cmpZoom(!$('cmpView').classList.contains('full'));$('cmpX').onclick=()=>$('cmp').close();
 $('cmpFix').onclick=async()=>{const p=cmpP;if(!p)return;await toggleFix(p,$('cmpFix'));cmpShow='after';cmpDraw()};
 $('cmp').addEventListener('close',()=>{cmpP=null;drawGrid()});
-async function toggleFix(p,btn){if(p.fixOn){p.fixOn=false;drawGrid();return}
- if(btn){btn.classList.add('busy');btn.textContent='Fixing blur...'}
- try{await fixBlur(p);p.fixOn=true}catch(e){say($('fxmsg'),'Could not fix blur on this device: '+(e.message||e),'err')}
- drawGrid()}
+// progress for Fix blur: a filling button with percent and time left
+function fixLabel(p){const f=p.fixing;if(!f)return '';if(!f.total)return 'Fixing blur: loading...';if(!f.done)return 'Fixing blur: starting...';
+ const pct=Math.floor(100*f.done/f.total);let left='';
+ if(f.done>=2){const per=(performance.now()-f.t1)/(f.done-1),s=Math.round(per*(f.total-f.done)/1000);left=s<60?`, about ${Math.max(5,Math.ceil(s/5)*5)} sec left`:`, about ${Math.round(s/60)} min left`}
+ return `Fixing blur ${pct}%${left}`}
+function fixPaint(p){const f=p.fixing,pct=f&&f.total?(100*f.done/f.total).toFixed(1)+'%':'0%',lab=fixLabel(p);
+ const bs=[...document.querySelectorAll(`.fx button[data-fx="b"][data-id="${p.id}"]`)];if(cmpP===p)bs.push($('cmpFix'));
+ bs.forEach(b=>{b.classList.add('prog');b.style.setProperty('--pct',pct);b.textContent=lab})}
+async function toggleFix(p,btn){if(p.fixing)return;if(p.fixOn){p.fixOn=false;drawGrid();return}
+ p.fixing={done:0,total:0};fixPaint(p);
+ try{await fixBlur(p,(d,t)=>{const f=p.fixing;f.total=t;f.done=d;if(d===1)f.t1=performance.now();fixPaint(p)});p.fixOn=true}catch(e){say($('fxmsg'),'Could not fix blur on this device: '+(e.message||e),'err')}
+ p.fixing=null;$('cmpFix').classList.remove('prog');drawGrid()}
 $('fxP').onclick=()=>{if(busyExport)return;fixPrint=!fixPrint;$('fxP').setAttribute('aria-pressed',fixPrint);snap();refresh()};
 
 // ---------- export ----------
