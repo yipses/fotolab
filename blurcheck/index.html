@@ -22,7 +22,7 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .sharp .dot{background:var(--good)}.soft .dot{background:var(--warn)}.blurry .dot{background:var(--bad)}.wait .dot{background:var(--line)}
 .info small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:14px}
+.legend[hidden]{display:none}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:14px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:3px solid}
 .btn{appearance:none;border:1px solid var(--sel);background:var(--sel);color:var(--bg);border-radius:999px;min-height:44px;padding:0 20px;font:inherit;font-weight:800;cursor:pointer;margin-top:10px}
 textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
@@ -36,7 +36,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}footer a{color:inherit}
  <div class="legend" id="legend" hidden><span><i style="border-color:#3ddc84"></i>Face it judged</span><span><i style="border-color:#fff;opacity:.8"></i>Other face found</span><span><i style="border-color:#f2c46b;border-radius:2px"></i>Sharpest areas it judged (no faces)</span></div>
  <div class="grid" id="grid"></div>
  <section id="rep" class="hide"><p class="msg">Copy this and paste it to Claude:</p><textarea id="out" readonly></textarea><button class="btn" id="copy">Copy results</button></section>
- <footer>Face finder: <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> by Shiqi Yu (MIT). Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT).</footer>
+ <footer>Version 1.2. Face finder: <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> by Shiqi Yu (MIT). Runs <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT).</footer>
 </main>
 <script src="../bakeoff/ort.min.js"></script>
 <script>
