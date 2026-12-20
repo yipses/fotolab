@@ -92,7 +92,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v12</span></h1>
+ <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v13</span></h1>
  <p class="lede">One look for the whole trip. Add your photos, pick a style and strength, and download full size copies. Each style adjusts itself for day, golden hour, cloudy, indoor and night shots, so the set looks like one photographer edited it.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
@@ -230,7 +230,9 @@ function rangeCap(st, preset) { const r = preset.range; if (r.p50) return cl(1 +
 const TYP = { warm: -.05, shW: -.1, green: .29, spread: .38, p50: .52, p02: .12, noise: .45 };
 function gapK(st, preset, level, sc) {
   const T = preset.tg, m = st.ms; if (!T || !m) return null;
-  const P = k => lvAt(T[k], level), fill = (lean, push, dz) => { if (Math.abs(push) < 1e-3) return 1; const x = lean * Math.sign(push) - dz; return cl(1 - Math.max(0, x) / Math.abs(push), 0, 1); };
+  // push per measure: direction from the style's strongest level (so it never flips between levels), size at least a floor (a near-zero measured push made the factor jump between 0% and 100%)
+  const FL = { warm: .03, shW: .05, green: .04, p50: .03, p02: .02, noise: .1 };
+  const P = k => { const a = T[k], dom = a.reduce((m, x) => Math.abs(x) > Math.abs(m) ? x : m, 0); return Math.sign(dom) * Math.max(Math.abs(lvAt(a, level)), FL[k] || 0); }, fill = (lean, push, dz) => { if (Math.abs(push) < 1e-3) return 1; const x = lean * Math.sign(push) - dz; return cl(1 - Math.max(0, x) / Math.abs(push), 0, 1); };
   const q = (x, st_) => Math.round(x / st_) * st_;
   // white balance: trust the camera; only correct a strong cast, gently, in plain daylight
   let cw = 0, ct = 0; const cwb = preset.cleanWB; // a style can ask for a clean base (neutral whites) before it adds its own warmth
