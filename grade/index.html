@@ -90,7 +90,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v3</span></h1>
+ <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v4</span></h1>
  <p class="lede">One look for the whole trip. Add your photos, pick a style and strength, and download full size copies. Each style adjusts itself for day, golden hour, cloudy, indoor and night shots, so the set looks like one photographer edited it.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
@@ -1613,18 +1613,18 @@ let cmpP=null,cmpShow='after';const cmpURL={};
 async function cmpRender(p,which){const pc=p.pc,key=which+'|'+pc.sig+'|'+key0()+'|'+(which==='after'?[p.upOn,p.shOn].join():'');if(cmpURL[p.id]&&cmpURL[p.id][key])return cmpURL[p.id][key];
  let cv;if(which==='before'){const g=geom(p);cv=pc.low?toLong(resized(await region(p,g,1),g.b.w,g.b.h),g.N):pc.base;if(pc.low){const k=g.N/g.long;cv=resized(cv,Math.round(g.b.w*k),Math.round(g.b.h*k))}}
  else{const pl=plan(p);cv=pl&&pl.cv?pl.cv:pc.base;if(pl&&pl.usm){const c2=canvas(cv.width,cv.height);c2.getContext('2d').drawImage(cv,0,0);cv=c2;const id=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);usmApply(id.data,cv.width,cv.height,pl.k.amt,pl.k.sig);cv.getContext('2d').putImageData(id,0,0)}}
- const id=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height),u=await toURL({w:cv.width,h:cv.height,d:gradePx({w:cv.width,h:cv.height,d:id.data},p.st,style,level,optsOf(p))},.93);
+ const id=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height),u=await toURL({w:cv.width,h:cv.height,d:which==='before'?id.data:gradePx({w:cv.width,h:cv.height,d:id.data},p.st,style,level,optsOf(p))},.93);
  (cmpURL[p.id]=cmpURL[p.id]||{})[key]=u;return u}
 const key0=()=>style+'|'+level+'|'+fixMatch;
-function cmpLabel(p){const pl=plan(p);return !pl?'No change':pl.what==='up'?'Enlarged':pl.what==='sharp'?'Sharpened':'Enlarged and sharpened'}
+function cmpLabel(p){const pl=plan(p),sty=(STYLES.find(s=>s[0]===style)||[style,style])[1];return sty+' '+(level+1)+(!pl?'':pl.what==='up'?', enlarged':pl.what==='sharp'?', sharpened':', enlarged and sharpened')}
 async function cmpDraw(){const p=cmpP;if(!p)return;const pc=p.pc,after=cmpShow==='after';
- $('cmpName').textContent=`${p.name}: ${after?cmpLabel(p):'Original'}`;$('cmpTog').textContent=after?'Show original':'Show '+cmpLabel(p).toLowerCase();
+ $('cmpName').textContent=`${p.name}: ${after?cmpLabel(p):'Original'}`;$('cmpTog').textContent=after?'Show original':'Show edited';
  $('cmpNote').textContent=`Print size ${PRINT_IN[cropMode]===5?'5x5':PRINT_IN[cropMode]===7?'5x7':'4x6'} at 300 DPI. Sharpness ${pc.verdict==='sharp'?'good':pc.verdict==='soft'?'slightly soft':'blurry'} (${pc.mode==='face'?'judged on faces':'judged on the sharpest areas'}, score ${pc.score.toFixed(2)}).${pc.low?' This crop has too few pixels for a sharp print, so it is enlarged with AI.':''}`;
  const u=await cmpRender(p,cmpShow);if(cmpP===p&&(cmpShow==='after')===after)$('cmpImg').src=u}
 function cmpZoom(full){const v=$('cmpView');v.classList.toggle('full',full);$('cmpImg').style.width=full&&$('cmpImg').naturalWidth?($('cmpImg').naturalWidth/(window.devicePixelRatio||1))+'px':'';$('cmpZoom').textContent=full?'Fit to screen':'Actual size';
  if(full){v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}}
-async function openCmp(p){if(!pcNow(p))return;cmpP=p;cmpShow=plan(p)?'after':'before';$('cmpImg').removeAttribute('src');$('cmp').showModal();cmpZoom(false);await cmpDraw()}
-const cmpFlip=()=>{if(!cmpP||!plan(cmpP))return;cmpShow=cmpShow==='after'?'before':'after';cmpDraw()};
+async function openCmp(p){if(!pcNow(p))return;cmpP=p;cmpShow='after';$('cmpImg').removeAttribute('src');$('cmp').showModal();cmpZoom(false);await cmpDraw()}
+const cmpFlip=()=>{if(!cmpP)return;cmpShow=cmpShow==='after'?'before':'after';cmpDraw()};
 $('cmpTog').onclick=cmpFlip;$('cmpView').onclick=cmpFlip;$('cmpZoom').onclick=()=>cmpZoom(!$('cmpView').classList.contains('full'));$('cmpX').onclick=()=>$('cmp').close();
 $('cmp').addEventListener('close',()=>{cmpP=null;drawGrid()});
 $('fxP').onclick=()=>{if(busyExport)return;fixPrint=!fixPrint;$('fxP').setAttribute('aria-pressed',fixPrint);snap();refresh()};
