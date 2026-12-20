@@ -61,7 +61,7 @@ dialog.cmp::backdrop{background:#0d0c0b}
 .cmp .bar b{flex:1 1 200px;font-size:15px}
 .cmp .view{flex:1;overflow:auto;display:grid;place-items:center;cursor:pointer;position:relative}
 .cmp .view img{max-width:100%;max-height:calc(100vh - 80px);display:block}
-.cmp .view.full{display:block}.cmp .view.full img{max-width:none;max-height:none}
+.cmp .view.full{display:flex}.cmp .view.full img{max-width:none;max-height:none;margin:auto;flex:none}
 .cmp .btn{background:#f2eee8;color:#171512;border-color:#f2eee8;min-height:40px;padding:0 14px}.cmp .btn.ghost{background:transparent;color:#f2eee8;border-color:#4a453f}
 .cmp .btn[aria-pressed=true]{background:#3ddc84;border-color:#3ddc84;color:#0c1a10}
 .cmp .note{padding:0 12px 10px;font-size:13px;color:#a49c90;margin:0}
@@ -90,7 +90,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v2</span></h1>
+ <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v3</span></h1>
  <p class="lede">One look for the whole trip. Add your photos, pick a style and strength, and download full size copies. Each style adjusts itself for day, golden hour, cloudy, indoor and night shots, so the set looks like one photographer edited it.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
