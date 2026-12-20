@@ -90,7 +90,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v4</span></h1>
+ <h1>Vacation grade <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">v6</span></h1>
  <p class="lede">One look for the whole trip. Add your photos, pick a style and strength, and download full size copies. Each style adjusts itself for day, golden hour, cloudy, indoor and night shots, so the set looks like one photographer edited it.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
@@ -125,7 +125,7 @@ footer a{color:inherit}
  <dialog class="ced" id="ced" aria-label="Adjust crop"><div class="cbox" id="cbox"><img id="cimg" alt=""><div class="cframe" id="cframe"></div></div>
   <p id="chint">Drag to move. Pinch, scroll or use − and + to zoom.</p><p id="cres"></p>
   <div class="row"><div class="row"><button class="tog" id="cturn">Turn frame</button><button class="tog" id="cctr">Center on people</button><span class="seg"><button id="czo" aria-label="Zoom out">−</button><button id="czl" disabled style="min-width:64px;opacity:1">1.0×</button><button id="czi" aria-label="Zoom in">+</button></span></div><button class="btn" id="cdone">Done</button></div></dialog>
- <dialog class="cmp" id="cmp" aria-label="Compare up close"><div class="lg"><div class="bar"><b id="cmpName"></b><button class="btn" id="cmpTog">Show original</button><button class="btn ghost" id="cmpZoom">Actual size</button><button class="btn ghost" id="cmpX">Close</button></div><p class="note" id="cmpNote"></p><div class="view" id="cmpView"><img id="cmpImg" alt=""></div></div></dialog>
+ <dialog class="cmp" id="cmp" aria-label="Compare up close"><div class="lg"><div class="bar"><b id="cmpName"></b><button class="btn" id="cmpTog">Show original</button><button class="btn ghost" id="cmpZoom">Actual size</button><button class="btn ghost" id="cmpX">Close</button></div><p class="note" id="cmpNote"></p><p class="note" id="cmpWhy"></p><div class="view" id="cmpView"><img id="cmpImg" alt=""></div></div></dialog>
  <details class="info hide" id="info"><summary>Check what camera data your photos carry</summary><div class="scroll"><table id="itab"></table></div><p class="tip">Read on this device only. Location shows only whether it is present, never where.</p></details>
  <footer>Uses <a href="https://github.com/jdeal/jpeg-js">jpeg-js</a> (BSD), <a href="https://github.com/MikeKovarik/exifr">exifr</a>, <a href="https://stuk.github.io/jszip/">JSZip</a> and <a href="https://github.com/alexcorvi/heic2any">heic2any</a> (MIT). Print ready uses <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT), the <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> face finder by Shiqi Yu (MIT), and <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> by Philip Hofmann (CC BY 4.0). <a href="../">Fotolab</a></footer>
 </main>
@@ -155,6 +155,34 @@ const ADAPT = {
 const LEVELS = [.5, 1, 1.4];
 
 // ---------- analysis ----------
+// ---------- per-photo measures for target-based styles ----------
+// lean of the photo along each axis a style pushes: color (warm, tint) from near-gray pixels, shadow color, green saturation, contrast, brightness, black level, noise
+function measures(d, w, h, ch = 4) {
+  const step = Math.max(1, Math.floor(Math.sqrt(w * h / 40000))), P = [];
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) { const i = (y * w + x) * ch; P.push(d[i], d[i + 1], d[i + 2]); }
+  const n = P.length / 3, Ln = new Float32Array(256); for (let i = 0; i < 256; i++) Ln[i] = lin(i / 255);
+  const hs = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dd = mx - mn; let hh = 0; if (dd) { if (mx === r) hh = 60 * (((g - b) / dd) % 6); else if (mx === g) hh = 60 * ((b - r) / dd + 2); else hh = 60 * ((r - g) / dd + 4); } if (hh < 0) hh += 360; return [hh, mx ? dd / mx : 0, mx / 255]; };
+  // near-gray pixels, ignoring sky blues and clipped/very dark pixels
+  let gn = [1, 1, 1], ok = false;
+  for (let it = 0; it < 3; it++) { const a = [0, 0, 0]; let k = 0;
+    for (let p = 0; p < P.length; p += 3) { const R = Ln[P[p]] * gn[0], G = Ln[P[p + 1]] * gn[1], B = Ln[P[p + 2]] * gn[2], m = (R + G + B) / 3;
+      if (m < .02 || Math.max(P[p], P[p + 1], P[p + 2]) >= 250) continue; const c = Math.max(Math.abs(R - m), Math.abs(G - m), Math.abs(B - m)) / m; if (c > (it ? .15 : .3)) continue;
+      const [hh, s, v] = hs(P[p], P[p + 1], P[p + 2]); if (hh > 170 && hh < 260 && s > .12 && v > .35) continue; a[0] += Ln[P[p]]; a[1] += Ln[P[p + 1]]; a[2] += Ln[P[p + 2]]; k++; }
+    if (k < n * .01) break; gn = [1 / a[0], 1 / a[1], 1 / a[2]]; ok = true; }
+  const warm = ok ? Math.log(gn[2] / gn[0]) : 0, tint = ok ? Math.log(Math.sqrt(gn[0] * gn[2]) / gn[1]) : 0; // warm>0: photo is warm; tint>0: photo is green
+  // shadows: darkest 15% by luma
+  const Y = new Float32Array(n); for (let i = 0; i < n; i++) Y[i] = .299 * P[i * 3] + .587 * P[i * 3 + 1] + .114 * P[i * 3 + 2];
+  const ord = Array.from(Y.keys()).sort((a, b) => Y[a] - Y[b]), q = f => Y[ord[Math.min(n - 1, Math.floor(n * f))]] / 255;
+  let sw = 0, sk = 0; for (let j = 0; j < Math.floor(n * .15); j++) { const i = ord[j] * 3; sw += Math.log((P[i] + 4) / (P[i + 2] + 4)); sk++; }
+  // greens
+  let gs = 0, gk = 0; for (let p = 0; p < P.length; p += 3) { const [hh, s, v] = hs(P[p], P[p + 1], P[p + 2]); if (hh > 70 && hh < 160 && s > .08 && v > .12) { gs += s; gk++; } }
+  // noise: median abs difference from the 4-neighbour mean on the full-res luma, flat areas only
+  const nz = []; const st2 = Math.max(1, step); for (let y = 2; y < h - 2; y += st2 * 3) for (let x = 2; x < w - 2; x += st2 * 3) { const L = (xx, yy) => { const i = (yy * w + xx) * ch; return .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; };
+    const c = L(x, y), a = (L(x - 1, y) + L(x + 1, y) + L(x, y - 1) + L(x, y + 1)) / 4, e = Math.abs(L(x - 2, y) - L(x + 2, y)) + Math.abs(L(x, y - 2) - L(x, y + 2)); if (e < 6) nz.push(Math.abs(c - a)); }
+  nz.sort((a, b) => a - b);
+  return { warm, tint, shW: sk ? sw / sk : 0, green: gk ? gs / gk : -1, greenFrac: gk / n, spread: q(.75) - q(.25), p50: q(.5), p02: q(.02), noise: nz.length ? nz[nz.length >> 1] : 0 };
+}
+
 function analyze(d, w, h, ch = 4) {
   const hist = new Uint32Array(256), step = Math.max(1, Math.floor(Math.sqrt(w * h / 65536)));
   let n = 0, ls = 0, sR = 0, sG = 0, sB = 0, m = 0, blue = 0, wh = 0, sat = 0, skin = 0, kR = 0, kG = 0, kB = 0, kn = 0;
@@ -182,6 +210,7 @@ function analyze(d, w, h, ch = 4) {
   else if ((st.p98 - st.p02 < .62 && st.meanSat < .2) || (warmth < -.12 && st.blueFrac < .05) || (st.blueFrac < .03 && topS < .1 && top > .7)) sc = 'overcast';
   st.top = top; st.topS = topS;
   st.scene = sc;
+  st.ms = measures(d, w, h, ch);
   return st;
 }
 
@@ -191,19 +220,50 @@ function lvAt(a, t) { if (t <= 0) return a[0] * Math.max(0, 1 + t); if (t >= 2) 
 // strongest setting the style takes on this photo (0..2 on the original scale), from the judges' calibration
 function rangeCap(st, preset) { const r = preset.range; if (r.p50) return cl(1 + (st.p50 - r.p50[0]) / r.p50[1], r.lo ?? 0, r.hi ?? 2); return r.cap; }
 
+// target mode: how much of each part of the style this photo still needs (1 = full push, 0 = already there). Never pushes past or backward.
+const TYP = { warm: -.05, shW: -.1, green: .29, spread: .38, p50: .52, p02: .12, noise: .45 };
+function gapK(st, preset, level, sc) {
+  const T = preset.tg, m = st.ms; if (!T || !m) return null;
+  const P = k => lvAt(T[k], level), fill = (lean, push, dz) => { if (Math.abs(push) < 1e-3) return 1; const x = lean * Math.sign(push) - dz; return cl(1 - Math.max(0, x) / Math.abs(push), 0, 1); };
+  const q = (x, st_) => Math.round(x / st_) * st_;
+  // white balance: trust the camera; only correct a strong cast, gently, in plain daylight
+  let cw = 0, ct = 0; if (sc === 'day' || sc === 'overcast') { cw = Math.sign(m.warm) * Math.max(0, Math.abs(m.warm) - .15) * .6; ct = Math.sign(m.tint) * Math.max(0, Math.abs(m.tint) - .08) * .6; }
+  let g = [Math.exp(-cw / 2) * Math.exp(ct / 3), Math.exp(-ct * 2 / 3), Math.exp(cw / 2) * Math.exp(ct / 3)]; const kk = lum(g[0], g[1], g[2]); g = g.map(x => x / kk);
+  const warmLean = (m.warm - cw) - TYP.warm, shLean = m.shW - TYP.shW;
+  return {
+    g,
+    kW: q(fill(warmLean, P('warm'), .15), .5),          // overall color: coarse steps, the measure is rough
+    kS: q(fill(shLean, P('shW'), .05), .25),           // shadow color
+    kG: m.green < 0 || m.greenFrac < .03 ? 1 : fill(TYP.green - m.green, -P('green'), .03), // greens already muted
+    kC: cl(1 - Math.max(0, (m.spread - TYP.spread) * Math.sign(preset.k || 1) - .08) / .2, 0, 1), // contrast
+    kB: fill(m.p50 - TYP.p50, P('p50'), .2),        // brightness
+    kL: fill(m.p02 - TYP.p02, P('p02'), .03),        // black lift
+    kGr: fill(m.noise - TYP.noise, P('noise'), .15), // grain
+  };
+}
+
+// what the style does on this photo, for display: share of each part of the style's push that is applied
+function explain(st, preset, level) {
+  const t = preset.range ? level * rangeCap(st, preset) / 2 : level, G = gapK(st, preset, t, st.scene); if (!G) return null;
+  const wb = Math.log(G.g[2] / G.g[0]), pc = x => Math.round(x * 100) + '%';
+  return { parts: [['Color', G.kW], ['Brightness', G.kB], ['Contrast', G.kC], ['Shadows', G.kS], ['Blacks', G.kL], ['Greens', G.kG], ['Grain', G.kGr]].map(([n, k]) => [n, pc(k)]),
+    wb: Math.abs(wb) < .005 ? 'as shot' : wb > 0 ? 'cooled slightly' : 'warmed slightly', strength: Math.round(t / 2 * 100) + '%' };
+}
+
 // ---------- context per photo ----------
 function context(st, preset, level, opts = {}) {
   if (preset.range && !opts.rawLevel) level = level * rangeCap(st, preset) / 2; // per-style (and per-photo) top: 1 stays, 3 = cap, 2 halfway
   const sc = opts.scene || st.scene, A = { ...ADAPT[sc], ...((preset.adapt || {})[sc] || {}) }, s = lvAt(LEVELS, level);
   const L = preset.lv || {}, d = k => (L[k] ? lvAt(L[k], level) : s), sEv = d('ev'), sFade = L.lift ? lvAt(L.lift, level) : d('fade'), sCon = L.con ? lvAt(L.con, level) : d('fade'), sCol = d('color'), sGr = d('grain');
-  // white balance: gray world, partial, then skin anchor
-  let g = st.gw.map(x => cl(Math.pow(x, A.cast), .6, 1.6));
-  if (st.skinRB && st.skinFrac > .03) {
+  const G = gapK(st, preset, level, sc);
+  // white balance: gray world, partial, then skin anchor (legacy) or gated near-gray correction (target mode)
+  let g = G ? G.g : st.gw.map(x => cl(Math.pow(x, A.cast), .6, 1.6));
+  if (!G && st.skinRB && st.skinFrac > .03) {
     const sk = st.skinRB.map((v, i) => v * g[i]); const [hh] = hsv(disp(sk[0]), disp(sk[1]), disp(sk[2]));
     const d = cl(24 - hh, -8, 8) * .5; // nudge skin hue toward 24deg
     const k = 1 + d * .012; g = [g[0] / k, g[1], g[2] * k];
   }
-  const warm = (A.warm || 0) * .004; g = [g[0] * (1 + warm), g[1], g[2] * (1 - warm)];
+  const warm = (A.warm || 0) * .004 * (G ? G.kW : 1); g = [g[0] * (1 + warm), g[1], g[2] * (1 - warm)];
   if (opts.match) g = g.map((x, i) => x * opts.match.g[i]); // batch matching: nudge toward the set's average color
   const kk = lum(g[0], g[1], g[2]); g = g.map(x => x / kk);
   // exposure
@@ -217,20 +277,20 @@ function context(st, preset, level, opts = {}) {
   // HDR undo: restore midtone contrast if flat
   const mid = (st.p75 - st.p25), hdr = cl((.26 - mid) * 1.6, 0, .25) * (sc === 'night' ? .4 : 1) * (preset.hdr ?? 1);
   // style params scaled by intensity
-  const P = preset, styleEv = (P.evScenes ? (P.evScenes.includes(sc) ? P.ev : 0) : (P.ev || 0)) * sEv;
+  const P = preset, styleEv = (P.evScenes ? (P.evScenes.includes(sc) ? P.ev : 0) : (P.ev || 0)) * sEv * (G ? G.kB : 1);
   const bScale = A.black * ((P.blackAdapt || {})[sc] ?? 1);
-  const black = Math.min(18, P.black * sFade * bScale);
+  const black = Math.min(18, P.black * sFade * bScale * (G ? G.kL : 1));
   let sat = 100 + (P.sat - 100) * sCol + (A.sat || 0); sat = cl(sat, 70, 115);
   return {
     sc, s, g, e, lo, hi, hdr, styleEv, black,
     baseCurve: opts.baseCurve ?? P.baseCurve ?? '', baseA: (() => { const bc = opts.baseCurve ?? P.baseCurve; if (!bc || e <= 1) return 0; const t = disp(Math.min(1, lin(.5) * e)) - .5; return bc === 'm' ? cl(t, 0, .16) : bc === 'l' ? cl(t * 8, 0, .8) : cl(t * 4, 0, .5); })(),
     curve: P.curve || '', curveA: (() => { const t = disp(Math.min(1, lin(.5) * Math.pow(2, styleEv))) - .5, a = t * (P.curve === 'l' ? 8 : 4) * (P.curveK ?? 1); return P.curve === 'm' ? cl(t * (P.curveK ?? 1), -.16, .16) : P.curve === 'l' ? cl(a, -.5, .8) : cl(a, -.5, .5); })(),
-    btint: P.btint.map(v => v * sFade * bScale), white: P.white, wtint: P.wtint,
-    k: P.k * sCon, gamma: (P.gamma || 0) * sCon,
-    sh: { v: tintVec(P.sh.h), a: P.sh.a * sCol }, hl: { v: tintVec(P.hl.h), a: P.hl.a * sCol },
-    sat: sat / 100, hues: P.hues.map(([h, w, sh, sm, lm]) => { let m = 1 + (sm - 1) * sCol; if (sc === 'night' && m > 1) m = 1; return [h, w, sh * sCol, m, (lm || 0) * sCol]; }),
+    btint: P.btint.map(v => v * sFade * bScale * (G ? G.kS : 1)), white: P.white, wtint: P.wtint,
+    k: P.k * sCon * (G ? G.kC : 1), gamma: (P.gamma || 0) * sCon * (G ? G.kC : 1),
+    sh: { v: tintVec(P.sh.h), a: P.sh.a * sCol * (G ? G.kS : 1) }, hl: { v: tintVec(P.hl.h), a: P.hl.a * sCol * (G ? G.kW : 1) },
+    sat: sat / 100, hues: P.hues.map(([h, w, sh, sm, lm]) => { const kg = G && h > 70 && h < 160 ? G.kG : 1; sh *= kg; lm = (lm || 0) * kg; let m = 1 + (sm - 1) * sCol * kg; if (sc === 'night' && m > 1) m = 1; return [h, w, sh * sCol, m, (lm || 0) * sCol]; }),
     skin: P.skin || { protect: .75 }, keepFaceBright: !!P.keepFaceBright,
-    grain: (P.grain || 0) * .004 * sGr * A.grain, soften: P.soften || 0, np: P.np || 0, mw: (P.mw || 0) * sCol,
+    grain: (P.grain || 0) * .004 * sGr * A.grain * (G ? G.kGr : 1), soften: P.soften || 0, np: P.np || 0, mw: (P.mw || 0) * sCol * (G ? G.kW : 1),
     nr: sc === 'night' ? .6 : sc === 'indoor' ? .35 : 0,
     skinGain: opts.skinGain || 1,
   };
@@ -1243,7 +1303,7 @@ function getImageDataFromImage(idOrElement){
 </script>
 <script>
 {
-const PRESETS={"classic": {"name": "Classic", "black": 6, "btint": [0, 0, 0], "white": 250, "wtint": [0, 0, 0], "k": 0.04, "gamma": 0, "ev": 0, "sh": {"h": 0, "a": 0}, "hl": {"h": 0, "a": 0}, "sat": 95, "hues": [[110, 50, 0, 0.95, 0], [210, 40, 0, 0.9, 0.03], [25, 20, 0, 0.95, 0.04]], "skin": {"protect": 0.75}, "grain": 0, "soften": 0, "adapt": {"golden": {"cast": 0.6}, "indoor": {"cast": 0.85}, "overcast": {"warm": 3}, "night": {"ev": 0, "cast": 0.3}}, "hdr": 0.5, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 1], "con": [0.5, 5, 9], "color": [1, 1, 0], "grain": [0.5, 1, 1]}, "baseCurve": "m", "curve": "m", "range": {"cap": 2}}, "film": {"name": "Film", "black": 12, "btint": [3, 1, -2], "white": 245, "wtint": [2, 0, -6], "k": 0.05, "gamma": 0.03, "ev": 0, "sh": {"h": 30, "a": 0.02}, "hl": {"h": 25, "a": 0.08}, "sat": 85, "hues": [[110, 50, -10, 0.85, 0], [215, 40, -8, 0.85, 0]], "skin": {"protect": 0.75}, "grain": 6, "soften": 0.25, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 1.2], "con": [0.5, 1, 1.2], "color": [0.5, 1, 1.8], "grain": [0.5, 1, 1.8]}, "baseCurve": "m", "curve": "m", "range": {"cap": 1.5}}, "airy": {"name": "Airy", "black": 16, "btint": [0, 0, 2], "white": 248, "wtint": [2, -1, 1], "k": -0.12, "gamma": 0.1, "ev": 0.3, "evScenes": ["day", "overcast"], "blackAdapt": {"night": 0.8}, "sh": {"h": 150, "a": 0.03}, "hl": {"h": 345, "a": 0.04}, "sat": 75, "hues": [[110, 50, 15, 0.75, 0.08], [210, 40, 0, 0.8, 0.06]], "skin": {"protect": 0.8}, "grain": 3, "soften": 0.25, "lv": {"ev": [0.5, 1, 3.0], "lift": [0.5, 1, 0.6], "con": [0.5, 1, 0.9], "color": [0.5, 1, 1.35], "grain": [0.5, 1, 1.2]}, "baseCurve": "m", "curve": "m", "range": {"cap": 1}}, "golden": {"name": "Golden", "black": 4, "btint": [2, 1, -1], "white": 248, "wtint": [1, 0, -1], "k": 0.18, "gamma": 0, "ev": 0, "sh": {"h": 35, "a": 0.03}, "hl": {"h": 40, "a": 0.06}, "sat": 100, "hues": [[25, 20, 0, 0.92, 0.02], [55, 25, 0, 1.0, 0], [195, 30, 0, 1.2, 0], [215, 40, -8, 1.15, 0], [90, 50, -8, 1.05, 0], [38, 15, 0, 1.08, 0.03]], "skin": {"protect": 0.9}, "grain": 4, "soften": 0, "np": 0.7, "mw": 0.055, "adapt": {"day": {"warm": 6}, "overcast": {"warm": 11}}, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 1], "con": [0.5, 1, 2], "color": [0.5, 1, 1.4], "grain": [0.5, 1, 1.2]}, "baseCurve": "m", "curve": "m", "range": {"cap": 1.5}}, "cozy": {"name": "Cozy", "black": 10, "btint": [3, 1, -1], "white": 240, "wtint": [2, 0, -3], "k": 0.1, "gamma": -0.15, "ev": -0.4, "sh": {"h": 28, "a": 0.1}, "hl": {"h": 32, "a": 0.04}, "sat": 80, "hues": [[110, 50, -10, 0.75, -0.1], [215, 45, -10, 0.7, -0.06], [25, 20, 0, 1.08, 0]], "skin": {"protect": 0.9}, "keepFaceBright": true, "grain": 6, "soften": 0, "np": 0.6, "mw": 0.02, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 0.5], "con": [0.5, 1, 1.4], "color": [0.5, 1, 1.7], "grain": [0.5, 1, 1.3]}, "baseCurve": "m", "curve": "m", "range": {"p50": [0.56, 0.52], "lo": 1, "hi": 2}}};
+const PRESETS={"classic": {"name": "Classic", "black": 6, "btint": [0, 0, 0], "white": 250, "wtint": [0, 0, 0], "k": 0.04, "gamma": 0, "ev": 0, "sh": {"h": 0, "a": 0}, "hl": {"h": 0, "a": 0}, "sat": 95, "hues": [[110, 50, 0, 0.95, 0], [210, 40, 0, 0.9, 0.03], [25, 20, 0, 0.95, 0.04]], "skin": {"protect": 0.75}, "grain": 0, "soften": 0, "adapt": {"golden": {"cast": 0.6}, "indoor": {"cast": 0.85}, "overcast": {"warm": 3}, "night": {"ev": 0, "cast": 0.3}}, "hdr": 0.5, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 1], "con": [0.5, 5, 9], "color": [1, 1, 0], "grain": [0.5, 1, 1]}, "baseCurve": "m", "curve": "m", "range": {"cap": 2}, "tg": {"warm": [-0.001, -0.01, -0.008], "shW": [0.019, 0.016, -0.006], "green": [-0.027, -0.018, 0.003], "p50": [0.015, 0.024, 0.021], "p02": [0.016, 0.021, 0.005], "noise": [-0.005, -0.018, -0.031], "spread": [-0.008, 0.001, 0.03]}}, "film": {"name": "Film", "black": 12, "btint": [3, 1, -2], "white": 245, "wtint": [2, 0, -6], "k": 0.05, "gamma": 0.03, "ev": 0, "sh": {"h": 30, "a": 0.02}, "hl": {"h": 25, "a": 0.08}, "sat": 85, "hues": [[110, 50, -10, 0.85, 0], [215, 40, -8, 0.85, 0]], "skin": {"protect": 0.75}, "grain": 6, "soften": 0.25, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 1.2], "con": [0.5, 1, 1.2], "color": [0.5, 1, 1.8], "grain": [0.5, 1, 1.8]}, "baseCurve": "m", "curve": "m", "range": {"cap": 1.5}, "tg": {"warm": [0.076, 0.133, 0.207], "shW": [0.166, 0.249, 0.335], "green": [-0.038, -0.071, -0.116], "p50": [0.021, 0.041, 0.056], "p02": [0.028, 0.056, 0.071], "noise": [0.298, 0.766, 1.528], "spread": [-0.01, -0.018, -0.02]}}, "airy": {"name": "Airy", "black": 16, "btint": [0, 0, 2], "white": 248, "wtint": [2, -1, 1], "k": -0.12, "gamma": 0.1, "ev": 0.3, "evScenes": ["day", "overcast"], "blackAdapt": {"night": 0.8}, "sh": {"h": 150, "a": 0.03}, "hl": {"h": 345, "a": 0.04}, "sat": 75, "hues": [[110, 50, 15, 0.75, 0.08], [210, 40, 0, 0.8, 0.06]], "skin": {"protect": 0.8}, "grain": 3, "soften": 0.25, "lv": {"ev": [0.5, 1, 3.0], "lift": [0.5, 1, 0.6], "con": [0.5, 1, 0.9], "color": [0.5, 1, 1.35], "grain": [0.5, 1, 1.2]}, "baseCurve": "m", "curve": "m", "range": {"cap": 1}, "tg": {"warm": [0.005, 0, 0.007], "shW": [-0.069, -0.084, -0.079], "green": [-0.077, -0.146, -0.156], "p50": [0.051, 0.099, 0.155], "p02": [0.056, 0.114, 0.11], "noise": [0.088, 0.279, 0.322], "spread": [-0.029, -0.057, -0.043]}}, "golden": {"name": "Golden", "black": 4, "btint": [2, 1, -1], "white": 248, "wtint": [1, 0, -1], "k": 0.18, "gamma": 0, "ev": 0, "sh": {"h": 35, "a": 0.03}, "hl": {"h": 40, "a": 0.06}, "sat": 100, "hues": [[25, 20, 0, 0.92, 0.02], [55, 25, 0, 1.0, 0], [195, 30, 0, 1.2, 0], [215, 40, -8, 1.15, 0], [90, 50, -8, 1.05, 0], [38, 15, 0, 1.08, 0.03]], "skin": {"protect": 0.9}, "grain": 4, "soften": 0, "np": 0.7, "mw": 0.055, "adapt": {"day": {"warm": 6}, "overcast": {"warm": 11}}, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 1], "con": [0.5, 1, 2], "color": [0.5, 1, 1.4], "grain": [0.5, 1, 1.2]}, "baseCurve": "m", "curve": "m", "range": {"cap": 1.5}}, "cozy": {"name": "Cozy", "black": 10, "btint": [3, 1, -1], "white": 240, "wtint": [2, 0, -3], "k": 0.1, "gamma": -0.15, "ev": -0.4, "sh": {"h": 28, "a": 0.1}, "hl": {"h": 32, "a": 0.04}, "sat": 80, "hues": [[110, 50, -10, 0.75, -0.1], [215, 45, -10, 0.7, -0.06], [25, 20, 0, 1.08, 0]], "skin": {"protect": 0.9}, "keepFaceBright": true, "grain": 6, "soften": 0, "np": 0.6, "mw": 0.02, "lv": {"ev": [0.5, 1, 1], "lift": [0.5, 1, 0.5], "con": [0.5, 1, 1.4], "color": [0.5, 1, 1.7], "grain": [0.5, 1, 1.3]}, "baseCurve": "m", "curve": "m", "range": {"p50": [0.56, 0.52], "lo": 1, "hi": 2}, "tg": {"warm": [0.035, 0.064, 0.109], "shW": [0.728, 0.858, 0.902], "green": [-0.023, -0.083, -0.112], "p50": [-0.022, -0.034, -0.053], "p02": [0.016, 0.044, 0.048], "noise": [0.265, 0.753, 1.101], "spread": [-0.002, -0.005, -0.005]}}};
 const STYLES=[
  ['classic','Classic','True to life, only better. Clean color, gentle contrast.'],
  ['film','Film','Soft and warm like portrait film. Creamy whites, fine grain.'],
@@ -1620,6 +1680,7 @@ function cmpLabel(p){const pl=plan(p),sty=(STYLES.find(s=>s[0]===style)||[style,
 async function cmpDraw(){const p=cmpP;if(!p)return;const pc=p.pc,after=cmpShow==='after';
  $('cmpName').textContent=`${p.name}: ${after?cmpLabel(p):'Original'}`;$('cmpTog').textContent=after?'Show original':'Show edited';
  $('cmpNote').textContent=`Print size ${PRINT_IN[cropMode]===5?'5x5':PRINT_IN[cropMode]===7?'5x7':'4x6'} at 300 DPI. Sharpness ${pc.verdict==='sharp'?'good':pc.verdict==='soft'?'slightly soft':'blurry'} (${pc.mode==='face'?'judged on faces':'judged on the sharpest areas'}, score ${pc.score.toFixed(2)}).${pc.low?' This crop has too few pixels for a sharp print, so it is enlarged with AI.':''}`;
+ {const x=explain(p.st,PRESETS[style],level);$('cmpWhy').textContent=x?`${(STYLES.find(s=>s[0]===style)||[0,style])[1]} ${level+1} on this photo (${SCENE[p.st.scene]||p.st.scene}): `+x.parts.map(([n,v])=>n+' '+v).join(' · ')+`. White balance: ${x.wb}. 100% = the style's full push, 0% = this photo already has it.`:''}
  const u=await cmpRender(p,cmpShow);if(cmpP===p&&(cmpShow==='after')===after)$('cmpImg').src=u}
 function cmpZoom(full){const v=$('cmpView');v.classList.toggle('full',full);$('cmpImg').style.width=full&&$('cmpImg').naturalWidth?($('cmpImg').naturalWidth/(window.devicePixelRatio||1))+'px':'';$('cmpZoom').textContent=full?'Fit to screen':'Actual size';
  if(full){v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}}
