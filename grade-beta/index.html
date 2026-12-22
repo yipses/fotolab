@@ -124,7 +124,7 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 12</span></h1>
+ <h1>Print prep<span id="ver">beta 13</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b><span>About 10 works best, up to 30. Your photos stay on this device.</span></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -1831,7 +1831,7 @@ function drawFin(){const all=finList(),wait=all.some(p=>!pcNow(p))||!!adding,row
    if(ti)p.sOn?x('is straightened','Fixed',pill('tilt','Undo')):x('is tilted','We can straighten it',pill('tilt','Fix','o'))}}
  const h=(good?`<div class="rw"><span class="ok">${I('ck')}</span><div class="x"><b>${good} look${good===1?'s':''} good</b><small>Nothing left to do</small></div></div>`:'')+rows.join('');
  htm($('finL'),h);const n=all.filter(p=>!p.out).length;$('finS').textContent=`${plural(n)}, ${useCrop()?`sized for ${sizeName()} prints`:'not cropped'}${wait?'. Still checking...':''}`;
- $('dl').disabled=!n||busyExport;htm($('dl'),I('save',20)+(finOnly?'Export this photo':`Export ${plural(n)}`));if(!busyExport&&!$('emsg').dataset.err)$('emsg').textContent='Exported as new copies at 300 DPI. Date and camera are kept, location is removed.'}
+ $('dl').disabled=!n||busyExport;htm($('dl'),I('save',20)+(finOnly?'Export this photo':`Export ${plural(n)}`));if(!busyExport&&!$('emsg').dataset.err)$('emsg').textContent='Exported as new copies in sRGB, the color format print labs expect. Date and camera are kept, location is removed.'}
 $('finL').onclick=e=>{if(busyExport)return;const s=e.target.closest('[data-see]');if(s){const p=photos.find(x=>x.id===s.dataset.see);if(p){select(p);backTo('photo')}return}
  const b=e.target.closest('[data-fin]');if(!b)return;const p=photos.find(x=>x.id===b.dataset.id);if(!p)return;if(b.dataset.fin==='tilt'){p.sOn=!p.sOn;p.finFix=true;refresh()}else{p.out=b.dataset.fin==='out';drawFin()}};
 document.querySelectorAll('.expo').forEach(b=>b.onclick=()=>{finOnly=null;for(const p of photos)p.finFix=false;const s=stack();if(s.at(-1)==='set')backTo(s.at(-2),()=>open('fin'));else open('fin')});
