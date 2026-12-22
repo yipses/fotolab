@@ -4,10 +4,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#efece6;--ink:#171512;--mute:#655e54;--line:#d9d3c9;--card:#fbf9f5;--g:#79c78a;--o:#f7a325;--dk:#141311}
+:root{color-scheme:dark;--bg:#efece6;--ink:#171512;--mute:#655e54;--line:#d9d3c9;--card:#fbf9f5;--g:#79c78a;--o:#f7a325;--dk:#141311;--pan:#211f1c;--ln:#3b3731;--dm:#b8b0a5}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
-body{font:15px/1.4 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+body{font:15px/1.4 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:var(--dk);overflow-x:clip}
 .hide{display:none!important}
 svg{display:block;flex:none}
 button{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
@@ -16,14 +16,14 @@ button:disabled{opacity:.35;cursor:default}
 b{font-weight:800}
 /* start */
 #start{max-width:760px;margin:0 auto;padding:max(28px,6vh) 20px 40px;min-height:100%;display:flex;flex-direction:column}
-#start h1{font-size:clamp(36px,8vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.02em}#ver{font-size:14px;font-weight:600;letter-spacing:0;color:var(--mute);margin-left:8px}
-.lede{font-size:17px;color:var(--mute);margin-top:10px;max-width:46ch}
-.drop{display:grid;place-items:center;align-content:center;gap:12px;margin-top:26px;min-height:min(320px,44vh);border:2px dashed #b9b1a5;border-radius:20px;background:var(--card);text-align:center;padding:24px;cursor:pointer}
-.drop.over{border-color:var(--ink)}.drop:focus-within{outline:3px solid #6aa8ff}.drop span{color:var(--mute);max-width:34ch}
+#start h1{font-size:clamp(36px,8vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.02em}#ver{font-size:14px;font-weight:600;letter-spacing:0;color:var(--dm);margin-left:8px}
+.lede{font-size:17px;color:var(--dm);margin-top:10px;max-width:46ch}
+.drop{display:grid;place-items:center;align-content:center;gap:12px;margin-top:26px;min-height:min(320px,44vh);border:2px dashed #6d665d;border-radius:20px;background:var(--pan);text-align:center;padding:24px;cursor:pointer}
+.drop.over{border-color:#fff}.drop:focus-within{outline:3px solid #6aa8ff}.drop span{color:var(--dm);max-width:34ch}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-#start footer{margin-top:auto;padding-top:40px;font-size:12.5px;color:var(--mute)}#start footer a{color:inherit}
+#start footer{margin-top:auto;padding-top:40px;font-size:12.5px;color:#9a9287}#start footer a{color:inherit}
 #resume{margin-top:14px;width:100%}
-.err{color:#a3321f;font-weight:600;margin-top:12px;min-height:1.4em}
+.err{color:#ff8571;font-weight:600;margin-top:12px;min-height:1.4em}
 /* app */
 #app{position:fixed;inset:0;height:100dvh;display:flex;background:var(--dk);color:#fff;overflow:hidden}
 .left{flex:1;display:flex;flex-direction:column}
@@ -34,48 +34,44 @@ b{font-weight:800}
 .chk{height:44px;display:flex;align-items:center;flex:none}.chk b{background:var(--o);color:var(--ink);border-radius:20px;padding:6px 8px 6px 13px;font-size:14px;display:flex;align-items:center;gap:2px;white-space:nowrap}
 .stat{font-size:13px;font-weight:600;color:#b9b1a5;white-space:nowrap}
 .who{display:none}
-.stage{flex:1;min-height:0;display:flex;align-items:center;position:relative;padding:0 12px;gap:18px}
-.view{flex:1;align-self:stretch;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
-.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.stage{flex:1;min-height:0;display:flex;align-items:center;position:relative;gap:18px}
+.view{flex:1;align-self:stretch;position:relative;overflow:hidden;touch-action:none;cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;transform-origin:0 0}
 .view img:not([src]){visibility:hidden}
-.view.full{overflow:auto;display:flex;touch-action:auto}.view.full img{position:static;height:auto;max-width:none;margin:auto;flex:none}
 .view.busy::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid #4a453f;border-top-color:#fff;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-.schip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#141311d9;color:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:13.5px;white-space:nowrap;pointer-events:none}
+.schip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#141311e8;color:#fff;border-radius:20px;padding:8px 16px;font-weight:700;font-size:13.5px;white-space:nowrap;pointer-events:none;z-index:3}
+#app[data-full] :is(.top,.this,.bar,.set){display:none}#app[data-full] .stage{padding:0}#app[data-full] .nav{display:none}#app[data-full] .view{cursor:zoom-out}#app[data-full] .view.z{cursor:grab}
 .nav{display:none;width:56px;height:56px;border-radius:50%;background:#2b2926;place-items:center;flex:none}
-.this{flex:none;padding:4px 8px 10px;position:relative}
-.th{display:flex;align-items:center;height:44px;padding-left:8px}.lbl{font-weight:800;white-space:nowrap}
-.tb{height:44px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 8px;white-space:nowrap;color:#e9e4dc;border-radius:22px}
-.tb[aria-pressed=true]{background:#fff;color:var(--ink)}
-.wide{display:none}
-.fx{display:flex;justify-content:safe center;gap:2px;overflow-x:auto;scrollbar-width:none;min-height:75px}
+.this{flex:none;position:relative}
+.lbl{font-weight:800;white-space:nowrap}
+.tb{height:44px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:0 10px;white-space:nowrap;color:#e9e4dc;border-radius:22px}
+.fxw{flex:1}.fx{display:flex;justify-content:safe center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.rl{border-left:4px solid #ff6a52;padding-left:9px;font-size:13.5px;line-height:20px;font-weight:600;color:#e9e4dc;white-space:nowrap}.rl b{color:#ff8571}
 .f{flex:0 1 82px;min-width:62px;text-align:center;font-size:13px;font-weight:600;white-space:nowrap;border-radius:14px}
 .f i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:1px auto 5px;color:var(--ink);position:relative}
-.many .f{font-size:12px;letter-spacing:-.02em}.many{gap:0}.many .red{margin-right:0;padding:2px 6px 0 8px}
 .on i{background:#1f241f;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.or i{background:var(--o)}.wh i{background:#fff}
 .off{color:#9d958a}.off i{background:#24221f;color:#8d867c;box-shadow:none}.off i::after{content:"";position:absolute;width:30px;height:2px;border-radius:2px;background:#b9b1a5;transform:rotate(-45deg);box-shadow:0 2px 0 #24221f}
-.red{border-left:4px solid #ff6a52;padding:2px 10px 0 10px;font-size:13px;font-weight:600;color:#e9e4dc;margin:1px 4px 0 0;height:46px;flex:none;white-space:nowrap}.red b{display:block;color:#ff8571;font-size:15px}
-.menu{position:absolute;right:10px;bottom:calc(100% - 44px);background:var(--bg);color:var(--ink);border-radius:16px;padding:8px;width:min(300px,calc(100vw - 20px));box-shadow:0 10px 40px #000a;z-index:5}
-.menu p{padding:8px 10px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}.menu p b{display:block;color:var(--ink);font-size:14px}
+.menu{position:absolute;background:var(--pan);color:#fff;border:1px solid var(--ln);border-radius:16px;padding:8px;width:min(300px,calc(100vw - 20px));box-shadow:0 10px 40px #000c;z-index:5}
+.menu p{padding:8px 10px;font-size:13px;color:var(--dm);border-bottom:1px solid var(--ln);margin-bottom:4px;overflow-wrap:anywhere}.menu p b{display:block;color:#fff;font-size:14px}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 10px;font-weight:700;border-radius:10px;text-align:left}
-.dock{flex:none;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:10px 12px max(14px,env(safe-area-inset-bottom))}
+.go{height:48px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap;padding:0 14px;flex:none}
+.go em{font-style:normal;font-size:13px;line-height:21px;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}.go small{font-size:13px;font-weight:600;color:var(--mute)}
+.bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px max(8px,env(safe-area-inset-bottom));position:relative}.bar .go{flex:1;padding:0 6px}
+.topg,.wide{display:none}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
 .dr{display:flex;gap:10px;align-items:center}
-.all{flex:1;height:54px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;gap:11px;padding:0 13px;text-align:left}
-.all span{flex:1}.all b,.all small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.all small{font-size:13px;color:var(--mute);font-weight:600}
 .btn{height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 20px;gap:8px;white-space:nowrap;flex:none}
 .btn.s{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
-#dockAdd{display:none}
-.tip{display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px 6px;font-weight:600}.u{font-weight:800;height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.set{display:none;background:var(--bg);color:var(--ink);padding:12px 16px max(14px,env(safe-area-inset-bottom));flex:none;overflow:auto;flex-direction:column}
+.u{font-weight:800;height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.set{display:none;color-scheme:light;background:var(--bg);color:var(--ink);padding:12px 16px max(14px,env(safe-area-inset-bottom));flex:none;overflow:auto;flex-direction:column}
 .sh{display:flex;align-items:center;justify-content:space-between}.sh h2{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.2}.sh p{font-size:13.5px;color:var(--mute);font-weight:600}.sh .btn{height:44px;font-size:15px}
-.lab{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:800;margin-top:4px}
-.seg{display:flex;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;height:48px;flex:none;margin-bottom:6px}
+.sh+.seg{margin-top:12px}.seg button{flex:1 1 auto!important;padding:0 4px}.seg{display:flex;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;height:48px;flex:none;margin-bottom:6px}
 .seg button{flex:1;font-weight:700;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg button:focus-visible{outline-offset:-4px}
-.tg{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line);width:100%;text-align:left;flex:none}
-.tg span{flex:1}.tg b,.tg small{display:block}.tg small{font-size:13px;color:var(--mute);font-weight:600}
+.tg{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line);width:100%;text-align:left;flex:none}
+.tg span{flex:1;display:flex;align-items:baseline;gap:8px}.tg small{font-size:13px;color:var(--mute);font-weight:600}
 .sw{width:52px;height:32px;border-radius:16px;background:#bdb6aa;position:relative;flex:none;transition:background .15s}.sw::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;left:3px;top:3px;box-shadow:0 1px 3px #0005;transition:left .15s}
 [aria-checked=true] .sw{background:var(--g)}[aria-checked=true] .sw::after{left:23px}
 .keep{font-size:13.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.keep .u{color:var(--ink)}
-#setAdd{height:48px;font-size:15px;margin-top:8px}#setSave{display:none}
+#setAdd{height:48px;font-size:15px;margin-top:8px}
 .gridv{display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 12px 16px;flex:1;min-height:0;overflow:auto;align-content:start}
 .t{aspect-ratio:2/3;border-radius:8px;background:#24221f;position:relative;overflow:hidden;display:block;width:100%}
 .t img{width:100%;height:100%;object-fit:contain;display:block}.t.cur{outline:3px solid #fff;outline-offset:1px}.t.out img{opacity:.35}
@@ -85,28 +81,31 @@ b{font-weight:800}
 #app[data-base=grid] :is(.stage,.this,.ponly),#app:not([data-base=grid]) .gonly{display:none!important}
 #app[data-base=grid] .gridv{display:grid}
 #app[data-set] .set{display:flex}
-@media(max-width:639px),(max-width:899px) and (min-height:501px){#app{flex-direction:column}#app .left{min-height:0}#app[data-set] :is(.this,.dock){display:none}#app[data-set] .stage{padding-bottom:12px}.set{border-radius:20px 20px 0 0;max-height:78dvh}.set .sp{display:none}}
-@media(max-width:639px) and (max-height:740px),(max-width:899px) and (min-height:501px) and (max-height:740px){.top{height:48px}.this{padding:0 8px 4px}.th{height:42px}.f i{width:44px;height:44px;margin-bottom:2px}.fx{min-height:66px}.dock{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.all,.dock .btn{height:48px}.dock .tip{margin-top:-6px}
- .set{padding-top:8px;padding-bottom:8px}.sh p,.tg small{display:none}.tg{min-height:44px}.lab{min-height:40px;margin:0}.seg{height:44px;margin-bottom:2px}.keep{min-height:44px}#setAdd{height:44px;margin-top:4px}}
-@media(min-width:900px),(min-width:640px) and (max-height:500px){#psp,#app[data-base=grid] .topr{display:none}.top{padding:0 14px;gap:6px}.who{display:block;flex:1;font-size:13px;color:#b9b1a5;overflow:hidden}.who b{display:block;color:#fff;font-size:15px}.who *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.top .ponly.ib:not(#gridBtn){display:none}.topr{flex:1;display:flex;justify-content:flex-end}
- .stage{padding:0 20px}.nav{display:grid}.this{padding:10px 20px 14px;display:flex;align-items:center;gap:8px}.th{display:contents}.th>.sp{display:none}.lbl{order:0;margin-right:6px}.fx{order:1;flex:1;justify-content:flex-start;gap:6px;min-height:46px;align-items:center}.th .tb,.th .ib{order:2}
- .f{width:auto;height:44px;border-radius:22px;display:flex;align-items:center;gap:4px;padding:0 13px 0 5px;font-size:14px;flex:none;letter-spacing:0;font-weight:700;color:var(--ink)}.f i{width:32px;height:32px;margin:0;background:none!important;box-shadow:none!important;color:inherit}
+@media(max-width:639px),(max-width:899px) and (min-height:501px){#app{flex-direction:column}#app .left{min-height:0}#app[data-set] :is(.this,.bar){display:none}#app[data-set] .stage{padding-bottom:10px}.set{border-radius:20px 20px 0 0;max-height:78dvh}
+ .this{position:absolute;left:0;right:0;bottom:var(--bh);pointer-events:none;padding:36px 4px 6px;background:linear-gradient(transparent,#000b 62%);display:flex;flex-direction:column;align-items:center;gap:6px}.this>*{max-width:100%}.this .f,.this .fx{pointer-events:auto}.this>.tb,.this .lbl{display:none}.this *{text-shadow:0 1px 3px #000}.this .f i *{text-shadow:none}
+ .fxw{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.rl{background:#141311c9;border-radius:3px 8px 8px 3px;padding:3px 10px 3px 9px}.this .on i,.this .off i{background:#141311c4}.this .off{color:#cbc4ba}
+ .fx{gap:8px}.fx .f{flex:0 1 auto;min-width:56px;font-size:12px;letter-spacing:-.01em}.fx .f i{margin-bottom:4px}.menu{left:10px;bottom:calc(var(--bh) + 4px)}.nav{display:none}}
+@media(max-width:380px){.fx{gap:7px}.fx .f{min-width:50px;font-size:11.5px;letter-spacing:-.02em}}
+@media(max-width:350px){.fx{gap:5px}.f i{width:44px;height:44px}.bar .go{flex-direction:column;gap:0;font-size:14px;line-height:18px}.go em{line-height:17px}.fx .f{font-size:11px;letter-spacing:-.03em}.tb{padding:0 5px}.cb2 .tb{padding:0 10px}.cb2 .dr{gap:6px}}
+@media(min-width:900px),(min-width:640px) and (max-height:500px){#psp,#app[data-base=grid] #gridBtn{display:none}.top{height:64px;padding:0 14px;gap:6px}.who{display:block;flex:1 1 0;min-width:0;font-size:13px;color:var(--dm);overflow:hidden}.who b{color:#fff;font-size:15px}.who *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.top .ponly.ib:not(#gridBtn){display:none}.topr{flex:1 0 auto;display:flex;justify-content:flex-end;align-items:center;gap:8px}#gridX{margin-left:8px}.topg{display:flex}.bar{display:none}
+ .stage{padding:0 20px}.nav{display:grid}.this{padding:10px 20px 14px;display:flex;align-items:center;gap:6px}.lbl{margin-right:6px}.fxw{display:flex;align-items:center;gap:8px}.rl{flex:none}.fxw,.fx{min-width:0}.fx{justify-content:flex-start;gap:6px;min-height:46px;align-items:center;flex-wrap:wrap;overflow:visible}.menu{right:14px;bottom:70px}
+ .fx .f{width:auto;height:44px;border-radius:22px;display:flex;align-items:center;gap:4px;padding:0 13px 0 5px;font-size:14px;font-weight:700;color:var(--ink);flex:none}.f i{width:32px;height:32px;margin:0;background:none!important;box-shadow:none!important;color:inherit}
  .f.on{background:#1f241f;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.f.or{background:var(--o)}.f.wh{background:#fff}.f.off{background:#24221f;color:#9d958a}.off i::after{width:26px}
- .dock{border-radius:0;padding:10px 20px}.all{flex:none;width:300px}#dockAdd{display:flex;margin-right:auto}.dr .btn{padding:0 26px}
- #app[data-set] .dock{display:none}.set{width:352px;padding:18px 20px}#setSave{display:flex;margin-top:12px}.gridv{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:4px 20px 20px}}
-@media(min-width:900px),(min-width:640px) and (max-height:500px){#app[data-set] .th .tb{font-size:0;gap:0}.many .f{font-size:14px;letter-spacing:0}.many{gap:6px}}
-@media(min-width:1360px){#app:not([data-set]) .wide{display:flex}#app:not([data-set]) #moreBtn{display:none}}
+ .set{width:352px;padding:18px 20px}#app[data-set] .topg.proj{outline:2px solid var(--g);outline-offset:2px}.gridv{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:4px 20px 20px}}
+@media(min-width:1400px){#app:not([data-set]) .wide{display:flex}#app:not([data-set]) #moreBtn2{display:none}}
+@media(min-width:640px) and (max-height:500px){.top{height:52px}.topg.go{height:40px}.nav{width:44px;height:44px}.this{padding:3px 12px}.this .lbl,#app[data-set] :is(.this,.who){display:none}.set{width:320px;padding:10px 14px}.cb2 p{min-height:0}.cb2 p br{display:none}.cb2{padding:2px 12px 8px}.cb2 .dr{margin-top:4px}.cw{padding:0 16px}#cbox img{max-height:calc(100dvh - 140px)}.pb h2{font-size:24px}}
 /* pages */
-.pg{position:fixed;inset:0;height:100dvh;background:var(--bg);overflow:auto;display:flex;flex-direction:column;z-index:10}
+.pg{position:fixed;inset:0;height:100dvh;background:var(--dk);color:#fff;overflow:auto;display:flex;flex-direction:column;z-index:10}
+:is(.pg,#start) .btn{background:var(--bg);color:var(--ink)}:is(.pg,#start) .btn.s{background:none;color:#fff;border:1.5px solid #6d665d}
 .pb{padding:8px 20px max(20px,env(safe-area-inset-bottom));flex:1;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto}
 .pg .top{max-width:576px;width:100%;margin:0 auto}
-.pb h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.m{color:var(--mute);font-weight:600;margin-top:4px}
-.cardx{background:var(--card);border:1.5px solid var(--line);border-radius:16px;margin:18px 0;padding:0 14px}
-.rw{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.rw:last-child{border:0}.rw>.x{flex:1}.rw b,.rw small{display:block}.rw small{font-size:13px;color:var(--mute);font-weight:600}
+.pb h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}.m{color:var(--dm);font-weight:600;margin-top:4px}
+.cardx{background:var(--pan);border:1.5px solid var(--ln);border-radius:16px;margin:18px 0;padding:0 14px}
+.rw{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln)}.rw:last-child{border:0}.rw>.x{flex:1}.rw b,.rw small{display:block}.rw small{font-size:13px;color:var(--dm);font-weight:600}
 .th2{width:52px;height:78px;flex:none}.th2 img{width:100%;height:100%;object-fit:contain;display:block}
-.pill{height:44px;border-radius:22px;padding:0 16px;font-weight:800;font-size:14px;white-space:nowrap;border:1.5px solid #b9b1a5;flex:none}.pill.o{background:var(--o);border-color:var(--o)}
-.ok{border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none;color:#fff;width:44px;height:44px;margin:0 4px}
-.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.pill{height:44px;border-radius:22px;padding:0 16px;font-weight:800;font-size:14px;white-space:nowrap;border:1.5px solid #b9b1a5;flex:none}.pill.o{color:var(--ink);background:var(--o);border-color:var(--o)}
+.ok{border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none;color:var(--ink);width:44px;height:44px;margin:0 4px}
+.prog{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
 .pb .btn+.btn{margin-top:10px}
 #crop{background:var(--dk);color:#fff;overflow:hidden}#crop .top{max-width:none}
 .cw{flex:1;min-height:0;display:grid;place-items:center;padding:4px 16px}
@@ -123,12 +122,9 @@ b{font-weight:800}
 .cb2{flex:none;padding:6px 12px max(16px,env(safe-area-inset-bottom));text-align:center}.cb2 p{font-size:13.5px;color:#cbc4ba;min-height:38px}.cb2 .dr{max-width:560px;margin:8px auto 0;justify-content:center;flex-wrap:wrap}.cb2 .tb{border:1.5px solid #4a453f;padding:0 14px}
 .toast{position:fixed;left:50%;top:62px;width:max-content;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:14px;padding:4px 8px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;font-weight:700;box-shadow:0 8px 30px #0008;z-index:20;max-width:calc(100vw - 24px)}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
-@media(min-width:640px) and (max-height:500px){.top{height:44px}.nav{width:44px;height:44px}.this{padding:4px 12px}.dock{padding:5px 12px}.all,.dr .btn{height:44px}.dock .tip{display:none}#app[data-set] .th .lbl,.this .lbl{display:none}.th .tb{font-size:0;gap:0}.set{width:320px;padding:10px 14px}.cb2 p{min-height:0}.cb2 p br{display:none}.cb2{padding:2px 12px 8px}.cb2 .dr{margin-top:4px}.cw{padding:0 16px}.cbox img{max-height:calc(100dvh - 140px)}.pb h2{font-size:24px}#app[data-set] .this{display:none}}
-@media(min-width:900px) and (max-width:1300px) and (min-height:501px){#app[data-set] .fx{flex-wrap:wrap;overflow:visible}}
-@media(max-width:340px){.tb{padding:0 5px;gap:4px}.f{letter-spacing:-.03em}.cb2 .tb{padding:0 10px}.cb2 .dr{gap:6px}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 9</span></h1>
+ <h1>Print prep<span id="ver">beta 10</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b><span>About 10 works best, up to 30. Your photos stay on this device.</span></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -141,31 +137,29 @@ b{font-weight:800}
    <button class="ib ponly" id="prev" aria-label="Previous photo" data-i="l"></button><span class="cnt ponly" id="pos" aria-live="polite"></span><button class="ib ponly" id="next" aria-label="Next photo" data-i="r"></button>
    <span class="cnt gonly" id="gcnt" style="padding-left:10px;font-size:19px"></span><span class="sp gonly"></span><span class="sp ponly" id="psp"></span>
    <span class="stat" id="stat" aria-live="polite"></span><button class="chk hide" id="chk"></button>
-   <span class="topr"><button class="ib ponly" id="gridBtn" aria-label="See all photos" data-i="grid"></button></span><button class="ib gonly" id="gridX" aria-label="Close grid" data-i="x"></button>
+   <span class="topr"><button class="ib ponly" id="gridBtn" aria-label="See all photos" data-i="grid"></button><button class="go topg proj">Project<em class="szT"></em></button><button class="go topg expo">Export<small class="exN"></small></button></span><button class="ib gonly" id="gridX" aria-label="Close grid" data-i="x"></button>
   </div>
-  <div class="stage"><button class="nav" id="prev2" aria-label="Previous photo" data-i="l"></button><div class="view" id="view"><img id="img" alt=""></div><button class="nav" id="next2" aria-label="Next photo" data-i="r"></button><span class="schip hide" id="schip" aria-live="polite"></span></div>
-  <div class="this"><div class="th"><span class="lbl">This photo</span><span class="sp"></span><button class="tb" id="orig" aria-pressed="false" data-i="orig,18">Original</button><button class="tb" id="zoom" aria-pressed="false" data-i="zoom,18">Actual size</button><button class="tb wide" data-act="reset" data-i="undo,18">Reset</button><button class="tb wide" data-act="save" data-i="save,18">Save this photo</button><button class="tb wide" data-act="remove" data-i="bin,18">Remove</button><button class="ib" id="moreBtn" aria-label="More for this photo" aria-expanded="false" data-i="more"></button></div>
-   <div class="fx" id="fx" role="group" aria-label="Fixes on this photo"></div>
-   <div class="menu hide" id="menu"><p><b id="mN"></b><span id="mI"></span></p><button data-act="save" data-i="save">Save this photo</button><button data-act="reset" data-i="undo">Reset this photo</button><button data-act="remove" data-i="bin">Remove photo</button></div></div>
+  <div class="stage"><button class="nav" id="prev2" aria-label="Previous photo" data-i="l"></button><div class="view" id="view" tabindex="0" role="button" aria-label="Photo. Tap for full size, hold to see the original"><img id="img" alt=""></div><button class="nav" id="next2" aria-label="Next photo" data-i="r"></button><span class="schip hide" id="schip" aria-live="polite"></span></div>
+  <div class="this"><span class="lbl">This photo</span><div class="fxw"><div id="rl"></div><div class="fx" id="fx" role="group" aria-label="Fixes on this photo"></div></div><button class="tb wide" data-act="reset" data-i="undo,18">Reset</button><button class="tb wide" data-act="save" data-i="save,18">Export this photo</button><button class="tb wide" data-act="remove" data-i="bin,18">Remove</button><button class="tb" id="moreBtn2" aria-label="More for this photo" aria-expanded="false" data-i="more"></button></div>
   <div class="gridv" id="grid"></div>
-  <div class="dock"><div class="tip hide" id="tip"><span id="tipT"></span><button class="u" id="tipB">Change size</button></div><div class="dr"><button class="all" id="setBtn"><i data-i="sl"></i><span><b class="alln"></b><small id="setSub"></small></span><i data-i="up,18"></i></button><button class="btn s add" id="dockAdd" data-i="plus,20">Add more photos</button><button class="btn saveall">Save all</button></div></div>
+  <div class="menu hide" id="menu"><p><b id="mN"></b><span id="mI"></span></p><button id="mO" data-i="orig">Show original</button><button data-act="save" data-i="save">Export this photo</button><button data-act="reset" data-i="undo">Reset this photo</button><button data-act="remove" data-i="bin">Remove photo</button></div>
+  <div class="bar"><button class="ib ponly" id="moreBtn" aria-label="More for this photo" aria-expanded="false" data-i="more"></button><button class="go proj">Project<em class="szT"></em></button><button class="go expo">Export<small class="exN"></small></button></div>
  </div>
- <aside class="set" id="set" aria-label="Settings for all photos"><div class="sh"><div><h2 class="alln"></h2><p id="notOne">Not just the one you are viewing.</p></div><button class="btn" id="setX">Done</button></div>
-  <div class="lab">Print size<button class="u" id="szMore" aria-expanded="false">More sizes</button></div>
-  <div class="seg" role="group" aria-label="Print size"><button data-c="off">No crop</button><button data-c="4x6">4x6</button><button data-c="5x7">5x7</button><button data-c="8x10">8x10</button></div>
+ <aside class="set" id="set" aria-label="Settings for all photos"><div class="sh"><div><h2>Project</h2><p id="notOne"></p></div><button class="btn" id="setX">Done</button></div>
+  <div class="seg" role="group" aria-label="Print size"><button data-c="off">No crop</button><button data-c="4x6">4x6</button><button data-c="5x7">5x7</button><button data-c="8x10">8x10</button><button id="szMore" aria-expanded="false" aria-controls="crop2">More</button></div>
   <div class="seg hide" id="crop2" role="group" aria-label="More print sizes"><button data-c="8x12">8x12</button><button data-c="11x14">11x14</button><button data-c="12x18">12x18</button><button data-c="sq">Square</button></div>
   <button class="tg" role="switch" data-g="up"><i data-i="big"></i><span><b>Enlarge</b><small id="nUp"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="sh"><i data-i="sharp"></i><span><b>Sharpen</b><small id="nSh"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="br"><i data-i="sun"></i><span><b>Brighten</b><small id="nBr"></small></span><i class="sw"></i></button>
   <div class="keep hide" id="keep"><span id="keepT"></span><button class="u" id="keepB">Show</button></div>
-  <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button><span class="sp"></span><button class="btn saveall" id="setSave">Save all</button></aside>
+  <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button></aside>
 </div>
 <div class="pg hide" id="crop"><div class="top"><span class="cnt" id="cttl" style="padding-left:10px"></span><span class="sp"></span><button class="btn" id="cdone" style="background:#fff;color:var(--ink);height:44px;font-size:15px">Done</button></div><div class="cw"><div class="cbox" id="cbox"><img id="cimg" alt=""><div class="cframe" id="cframe"><i data-k="nw"></i><i data-k="ne"></i><i data-k="sw"></i><i data-k="se"></i></div></div></div>
  <div class="cb2"><p>Drag a corner to resize. Drag inside to move. <br><span id="cres"></span></p><div class="dr"><button class="tb" id="cturn">Turn frame</button><button class="tb" id="cctr">Center on people</button><button class="tb" id="creset">Reset</button></div></div></div>
-<div class="pg hide" id="fin"><div class="top"><button class="ib" data-back data-i="l" aria-label="Back to photos"></button><b>Photos</b></div><div class="pb"><h2>Ready to save</h2><p class="m" id="finS"></p><div class="cardx" id="finL"></div><span class="sp"></span>
+<div class="pg hide" id="fin"><div class="top"><button class="ib" data-back data-i="l" aria-label="Back to photos"></button><b>Photos</b></div><div class="pb"><h2>Ready to export</h2><p class="m" id="finS"></p><div class="cardx" id="finL"></div><span class="sp"></span>
  <p class="m" id="emsg" style="text-align:center;margin-bottom:12px;font-size:14px" aria-live="polite"></p><div class="prog hide" id="eprog"><i id="ebar"></i></div><button class="btn" id="dl"></button><button class="btn s hide" id="cancel">Stop</button></div></div>
 <div class="pg hide" id="saved"><div class="top"><button class="ib" data-back data-i="l" aria-label="Back to photos"></button><b>Photos</b></div><div class="pb" style="text-align:center"><span class="sp"></span><span class="ok" style="width:84px;height:84px;margin:0 auto 20px" data-i="ck,44"></span><h2 id="svT"></h2><p class="m" id="svP" style="font-size:16px;margin:8px 20px 0" aria-live="polite"></p><span class="sp"></span>
- <button class="btn" id="svShare">Save to Photos</button><button class="btn s" id="svFile"></button><button class="btn s" id="svSize">Save in another size</button><button class="btn s" id="svNew">Start new photos</button></div></div>
+ <button class="btn" id="svShare">Save to Photos</button><button class="btn" id="svNew">Start new photos</button><button class="btn s" id="svSize">Export in another size</button><button class="btn s" id="svFile"></button></div></div>
 <div class="toast hide" id="toast" role="status"><span id="toastT"></span><button class="u" id="toastB">Undo</button></div>
 <script id="engine">
 // Grading engine: pure functions, no DOM. Works on Uint8 RGBA (or RGB with stride) arrays.
@@ -1362,7 +1356,7 @@ function getImageDataFromImage(idOrElement){
 {
 const DPI=300,PREV=1100,THUMB=360,MAX=30;
 const $=id=>document.getElementById(id);
-let photos=[],fixUp=true,fixSh=true,fixLift=true,tipDone=false,cropMode='4x6',stopFlag=false,busyExport=false,renderToken=0,lastSave=null;
+let photos=[],fixUp=true,fixSh=true,fixLift=true,cropMode='4x6',stopFlag=false,busyExport=false,renderToken=0,lastSave=null;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const CANVAS_MAX=isIOS?16000000:120000000;
 const isHeic=f=>/hei[cf]/i.test(f.type)||/\.(heic|heif)$/i.test(f.name);
@@ -1651,10 +1645,9 @@ const upOf=p=>p.upOn===undefined?fixUp:p.upOn,shOf=p=>p.shOn===undefined?fixSh:p
 const setOwn=(p,k,v,all)=>{p[k]=v===all?undefined:v};
 const changed=p=>p.upOn!==undefined||p.shOn!==undefined||p.brOn!==undefined||useCrop()&&cropMine(p);
 const plural=n=>`${n} photo${n===1?'':'s'}`;
-const allN=()=>photos.length===1?'1 photo':`All ${photos.length} photos`;
 
 // ---------- screens: every open layer is one history step, so Back always closes the top one ----------
-let cur=null,showOrig=false,full=false,after=null,markChanged=false;
+let cur=null,showOrig=false,after=null,markChanged=false;
 const stack=()=>photos.length&&history.state&&history.state.s||[];
 const topOf=()=>stack().at(-1);
 function open(k){if(topOf()===k)return;history.pushState({s:[...stack(),k]},'');route()}
@@ -1666,7 +1659,7 @@ function route(){const s=stack(),t=s.at(-1),was=lastTop;lastTop=t;
  if(was==='fin'&&t!=='fin'&&t!=='saved'&&busyExport)stopFlag=true;
  $('start').classList.toggle('hide',!!s.length);$('app').classList.toggle('hide',!s.length);
  for(const k of ['crop','fin','saved'])$(k).classList.toggle('hide',t!==k);$('app').inert=['crop','fin','saved'].includes(t);
- const a=$('app'),grid=s.includes('grid');a.dataset.base=grid?'grid':'photo';a.toggleAttribute('data-set',t==='set');if(!grid)markChanged=false;
+ const a=$('app'),grid=s.includes('grid');a.dataset.base=grid?'grid':'photo';a.toggleAttribute('data-set',t==='set');a.toggleAttribute('data-full',t==='full');if((t==='full')!==(was==='full')){z.s=1;putZ();if(hint){clearTimeout(hintT);hint=''}}if(!grid)markChanged=false;
  $('menu').classList.add('hide');$('resume').classList.toggle('hide',!photos.length);$('resume').textContent=`Back to your ${plural(photos.length)}`;
  if(was==='crop'&&t!=='crop')refresh();else if(s.length)draw();
  if(t==='grid'&&was!=='grid'){const c=$('grid').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
@@ -1713,32 +1706,28 @@ function info(p){const pc=pcNow(p);if(!p.ready)return 'Opening...';if(!pc)return
  return `${sizeName()}: ${dpi} DPI${up?' after enlarging':''}. `+(pc.short?'Too small for a crisp print at this size. ':'')+(pc.verdict==='sharp'?'Sharp, so left as is.':pc.verdict==='soft'?(shOf(p)?'Slightly soft, so lightly sharpened.':'Slightly soft.'):'Too blurry to fix.')+(p.tilt&&p.tilt.face?' Straightening may trim a face near the edge.':'')}
 const htm=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 function ui(){if(!photos.length||!cur)return;const p=cur,ix=photos.indexOf(p),pc=pcNow(p),n=photos.length;
- $('pos').textContent=`${ix+1} of ${n}`;for(const k of ['prev','prev2'])$(k).disabled=ix<=0;for(const k of ['next','next2'])$(k).setAttribute('aria-label',ix<n-1?'Next photo':'Finish and save');
- const isPhoto=topOf()==='photo'||topOf()==='set'&&!stack().includes('grid');if(isPhoto)for(const r of reasons(p))p.seen.add(r);
+ $('pos').textContent=`${ix+1} of ${n}`;for(const k of ['prev','prev2'])$(k).disabled=ix<=0;for(const k of ['next','next2'])$(k).setAttribute('aria-label',ix<n-1?'Next photo':'Finish and export');
+ const isPhoto=topOf()==='photo'||topOf()==='full'||topOf()==='set'&&!stack().includes('grid');if(isPhoto)for(const r of reasons(p))p.seen.add(r);
  const todo=photos.filter(unseen).length,here=isPhoto&&reasons(p).length;$('chk').classList.toggle('hide',!todo);htm($('chk'),`<b>${todo}${here?' more':''} to check${I('r',16)}</b>`);
  const c=checking();$('stat').textContent=adding?`Adding ${Math.min(adding.done+1,adding.n)} of ${adding.n}`:c?`Checking ${n-c+1} of ${n}`:'';$('stat').classList.toggle('hide',!!todo);
  $('whoN').textContent=$('mN').textContent=p.name;$('whoI').textContent=$('mI').textContent=info(p);
  const b=[];if(p.ready){
-  if(pc&&pc.verdict==='blurry')b.push('<div class="red"><b>Blurry</b>Will print soft</div>');
-  if(pc&&pc.short)b.push(`<div class="red"><b>Low res</b>Too small</div>`);
   if(p.tilt)b.push(p.sOn?F('s','on','tilt','Straightened'):F('s','or','tilt','Tilted','Tilted, tap to straighten'));
   if(useCrop())b.push(cropMine(p)?F('c','wh','crop','Your crop'):F('c','on','crop','Cropped','Cropped, tap to adjust').replace(' aria-pressed="true"',''));
   if(pc&&pc.low)b.push(upOf(p)?F('u','on','big','Enlarged'):F('u','off','big','Enlarge off'));
   if(pc&&pc.verdict==='soft')b.push(shOf(p)?F('h','on','sharp','Sharpened'):F('h','off','sharp','Sharpen off'));
   b.push(liftOn(p)?F('b','on','sun','Brightened'):F('b','off','sun','Brighten off'))}
- htm($('fx'),b.join(''));$('fx').classList.toggle('many',b.length>4);
+ htm($('fx'),b.join(''));{const bl=p.ready&&pc&&pc.verdict==='blurry',lo=p.ready&&pc&&pc.short;htm($('rl'),bl||lo?`<div class="rl"><b>${bl&&lo?'Blurry and low res.':bl?'Blurry.':'Low res.'}</b> ${bl?'Will print soft.':'Too small to print sharp.'}</div>`:'')}
  document.querySelectorAll('[data-act=reset]').forEach(x=>x.disabled=!(p.sOn||changed(p)));document.querySelectorAll('[data-act=save]').forEach(x=>x.disabled=!p.ready);
- $('orig').setAttribute('aria-pressed',showOrig);$('zoom').setAttribute('aria-pressed',full);
+ $('mO').lastChild.textContent=showOrig?'Hide original':'Show original';$('mO').disabled=!p.ready;
  // all photos
- document.querySelectorAll('.alln').forEach(e=>e.textContent=allN());const on=[fixUp,fixSh,fixLift].filter(Boolean).length;
- $('notOne').classList.toggle('hide',n===1);$('setSub').textContent=`${cropMode==='off'?'No crop':cropMode==='sq'?'Square':cropMode}, ${on?`${on} fix${on>1?'es':''} on`:'fixes off'}`;
+ const sz=cropMode==='off'?'No crop':cropMode==='sq'?'Square':cropMode;document.querySelectorAll('.szT').forEach(e=>e.textContent=sz);document.querySelectorAll('.exN').forEach(e=>e.textContent=n===1?'1 photo':`All ${n}`);
+ $('notOne').textContent=n===1?'Changes this photo':n===2?'Changes both photos':`Changes all ${n} photos`;document.querySelectorAll('.expo').forEach(b=>b.disabled=!photos.some(q=>q.ready));
  document.querySelectorAll('[data-c]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===cropMode));
- const cnt=f=>c||adding?'':` Used on ${photos.filter(q=>{const z=pcNow(q);return z&&f(q,z)}).length}.`;
- $('nUp').textContent='Small photos only.'+cnt((q,z)=>z.low&&upOf(q));$('nSh').textContent='Soft photos only.'+cnt((q,z)=>z.verdict==='soft'&&shOf(q));$('nBr').textContent='A little, for print.'+cnt(q=>liftOn(q));
+ const cnt=f=>c||adding?'':`Used on ${photos.filter(q=>{const z=pcNow(q);return z&&f(q,z)}).length}`;
+ $('nUp').textContent=cnt((q,z)=>z.low&&upOf(q));$('nSh').textContent=cnt((q,z)=>z.verdict==='soft'&&shOf(q));$('nBr').textContent=cnt(q=>liftOn(q));
  for(const [k,v] of [['up',fixUp],['sh',fixSh],['br',fixLift]])document.querySelector(`[data-g=${k}]`).setAttribute('aria-checked',v);
- const ch=photos.filter(changed).length;$('keep').classList.toggle('hide',!ch);$('keepT').textContent=ch===1?'1 photo you changed yourself stays as you set it.':`${ch} photos you changed yourself stay as you set them.`;
- $('tip').classList.toggle('hide',tipDone||cropMode==='off'||!isPhoto);$('tipT').textContent=`Cropped for ${cropMode==='sq'?'square':cropMode} prints.`;
- document.querySelectorAll('.saveall').forEach(b=>{b.textContent=n===1?'Save':'Save all';b.disabled=!photos.some(q=>q.ready)});
+ const ch=photos.filter(changed).length;$('keep').classList.toggle('hide',!ch);$('keepT').textContent=ch===1?'1 photo you changed yourself stays put.':`${ch} photos you changed yourself stay put.`;
  if(stack().includes('grid'))drawGrid();if(topOf()==='fin')drawFin()}
 function thumb(p){return p.ready?p.last=p.urls[dkey(p)]||p.last||p.orig:''}
 function drawGrid(){$('gcnt').textContent=plural(photos.length);
@@ -1748,53 +1737,88 @@ $('grid').onclick=e=>{const b=e.target.closest('.t');if(!b)return;if(b.dataset.i
 
 // ---------- the large photo ----------
 let tok=0,shown='',renders={};
-const reset1=()=>{showOrig=false;setFull(false);shown='';$('img').removeAttribute('src')};
+const reset1=()=>{showOrig=false;z.s=1;$('img').style.transform='';$('view').classList.remove('z');shown='';$('img').removeAttribute('src')};
 function select(p){if(p===cur)return;if(cur&&cur.recrop&&cur.seen.has('crop'+cur.recrop))cur.recrop=null;cur=p;reset1()}
-function go(d){const i=photos.indexOf(cur)+d;if(i<0)return;if(i>=photos.length){finOnly=null;open('fin');return}doneTip();select(photos[i]);draw()}
-const fullW=p=>{const t=target(geom(p,showOrig?0:undefined));return t.w*Math.min(1,VIEW/Math.max(t.w,t.h))/(devicePixelRatio||1)};
-function setFull(v){full=v;const el=$('view'),ok=v&&cur&&cur.ready;el.classList.toggle('full',!!ok);$('img').style.width=ok?fullW(cur)+'px':'';if(ok){el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;el.scrollTop=(el.scrollHeight-el.clientHeight)/2}$('zoom').setAttribute('aria-pressed',v)}
+function go(d){const i=photos.indexOf(cur)+d;if(i<0)return;if(i>=photos.length){if(topOf()==='full')return;finOnly=null;open('fin');return}select(photos[i]);draw()}
+// zoom lives in a transform, so the photo never reflows; z.s = 1 is the whole photo on screen
+const z={s:1,x:0,y:0};let zT=null;const zoomed=()=>z.s>1.02;
+const fitW=()=>{const v=$('view'),t=target(geom(cur));return Math.min(v.clientWidth,v.clientHeight*t.w/t.h)};
+const zMax=()=>{const t=target(geom(cur)),w=t.w*Math.min(1,VIEW/Math.max(t.w,t.h))/(devicePixelRatio||1);return Math.max(3,w/fitW())};
+function putZ(){const v=$('view'),W=v.clientWidth,H=v.clientHeight;if(cur&&cur.ready&&zoomed()){const t=target(geom(cur)),w=fitW(),h=w*t.h/t.w,
+  lim=(o,V,c)=>{const a=(V-c)/2*z.s,b=c*z.s;return b<=V?(V-b)/2-a:Math.max(V-b-a,Math.min(-a,o))};z.x=lim(z.x,W,w);z.y=lim(z.y,H,h)}else z.x=z.y=0;
+ $('img').style.transform=zoomed()?`translate(${z.x}px,${z.y}px) scale(${z.s})`:'';v.classList.toggle('z',zoomed())}
+function zoomTo(s,cx,cy){if(!cur||!cur.ready)return;const was=zoomed();s=Math.max(1,Math.min(zMax(),s));z.x=cx-(cx-z.x)*s/z.s;z.y=cy-(cy-z.y)*s/z.s;z.s=s;putZ();if(zoomed()!==was){clearTimeout(zT);zT=setTimeout(draw,150)}}
+function reset0(){z.s=1;putZ()}
 const chip=t=>{$('schip').classList.toggle('hide',!t);$('schip').textContent=t||''};
-const chipBase=p=>showOrig?'Original':p.recrop===cropMode&&useCrop()&&cropMine(p)?`Check your crop for ${sizeName()}`:'';
-// AI enlarging is slow, so on screen it only runs at actual size; saving always uses it
+const chipBase=p=>showOrig?'Original':hint?hint:p.recrop===cropMode&&useCrop()&&cropMine(p)?`Check your crop for ${sizeName()}`:'';
+// AI enlarging is slow, so on screen it only runs when zoomed in; saving always uses it
 async function render(p,aft,big){const pc=p.pc,g=aft?geom(p):geom(p,0),low=g.long<g.N*LOWRES,pl=aft?plan(p):null,ai=big&&pl&&pl.up,key=[aft,g.sig,big&&low,aft?[ai,shOf(p),liftOn(p)]:''].join('|'),m=renders[p.id]=renders[p.id]||{};if(m[key])return m[key];
  const t=target(g),V=Math.min(VIEW,low?Math.max(t.w,t.h):g.N);let px;
- if(ai)px=fitTo(await enlarge(p,g,(a,b)=>{if(cur!==p||!full)throw new Error('no longer needed');chip(`Enlarging: ${Math.round(a/b*100)}%`)}),V);
+ if(ai)px=fitTo(await enlarge(p,g,(a,b)=>{if(cur!==p||!zoomed())throw new Error('no longer needed');chip(`Enlarging: ${Math.round(a/b*100)}%`)}),V);
  else if(low){px=pxOf(await region(p,g,1));if(big){const k=V/g.long;px=resample(px,Math.round(px.w*k),Math.round(px.h*k))}}else px=pxOf(await region(p,g,V/g.long));
  px={w:px.w,h:px.h,d:px.d.slice()};if(pl&&pl.sharp){const u=usmFor(pc,Math.max(px.w,px.h));usmApply(px.d,px.w,px.h,u.amt,u.sig)}if(aft&&liftOn(p))printLift(px.d);
  const u=await toURL(px,.93),ks=Object.keys(m);if(ks.length>5){URL.revokeObjectURL(m[ks[0]]);delete m[ks[0]]}m[key]=u;return u}
 async function draw(){ui();const p=cur;if(!p||stack().includes('grid')||!stack().length)return;const my=++tok,mine=()=>my===tok&&cur===p;
- $('view').classList.toggle('busy',!p.ready);if(!p.ready){chip('');return}chip(chipBase(p));const aft=!showOrig,big=full,sig=p.id+aft+geom(p).sig;
+ $('view').classList.toggle('busy',!p.ready);if(!p.ready){chip('');return}chip(chipBase(p));const aft=!showOrig,big=zoomed(),sig=p.id+aft+geom(p).sig;
  try{if(aft&&sig!==shown){const q=await ensurePrev(p);if(!mine())return;$('img').src=q;shown=sig}
-  const pc=pcNow(p),u=pc&&!pc.err?await render(p,aft,big):aft?await ensurePrev(p):p.orig;if(!mine())return;$('img').src=u;if(!aft)shown='';if(full)$('img').style.width=fullW(p)+'px'}
+  const pc=pcNow(p),u=pc&&!pc.err?await render(p,aft,big):aft?await ensurePrev(p):p.orig;if(!mine())return;$('img').src=u;if(!aft)shown='';else if(!big)render(p,false,false).catch(()=>{})}
  catch(e){console.warn(e);if(mine())$('img').src=aft?await ensurePrev(p):p.orig}
- if(mine())chip(chipBase(p))}
+ if(mine()){chip(chipBase(p));tips()}}
 async function refresh(){const t=++renderToken;draw();
  for(const p of [...photos]){if(t!==renderToken)return;if(!p.ready||p.urls[dkey(p)])continue;try{p.last=await ensurePrev(p)}catch(e){console.warn(e)}if(stack().includes('grid'))drawGrid();await tick()}
  runPrint()}
 for(const [k,d] of [['prev',-1],['prev2',-1],['next',1],['next2',1]])$(k).onclick=()=>go(d);
 $('gridBtn').onclick=()=>open('grid');$('gridX').onclick=()=>backTo('photo');
 $('chk').onclick=()=>{const i=photos.indexOf(cur),p=[...photos.slice(i+1),...photos.slice(0,i+1)].find(unseen);if(!p)return;select(p);if(topOf()==='photo')draw();else if(topOf()==='set'&&!stack().includes('grid'))draw();else backTo('photo')};
-$('orig').onclick=()=>{showOrig=!showOrig;draw()};$('zoom').onclick=()=>{setFull(!full);draw()};
+$('mO').onclick=()=>{closeMenu();showOrig=!showOrig;draw()};
 $('fx').onclick=e=>{const b=e.target.closest('[data-fx]'),p=cur;if(!b||!p||!p.ready)return;const k=b.dataset.fx;showOrig=false;
  if(k==='c'){ensurePrev(p).then(()=>{if(cur===p&&topOf()!=='crop'){openCrop(p);open('crop')}});return}
  if(k==='s')p.sOn=!p.sOn;else if(k==='u')setOwn(p,'upOn',!upOf(p),fixUp);else if(k==='h')setOwn(p,'shOn',!shOf(p),fixSh);else setOwn(p,'brOn',!liftOn(p),fixLift);
  refresh();const f=$('fx').querySelector(`[data-fx=${k}]`);if(f)f.focus({preventScroll:true})};
-$('moreBtn').onclick=e=>{e.stopPropagation();const h=$('menu').classList.toggle('hide');$('moreBtn').setAttribute('aria-expanded',!h)};
-document.addEventListener('click',e=>{if(!e.target.closest('#menu')){$('menu').classList.add('hide');$('moreBtn').setAttribute('aria-expanded',false)}});
+const mores=[$('moreBtn'),$('moreBtn2')],closeMenu=()=>{$('menu').classList.add('hide');for(const b of mores)b.setAttribute('aria-expanded',false)};
+for(const b of mores)b.onclick=e=>{e.stopPropagation();const h=$('menu').classList.toggle('hide');b.setAttribute('aria-expanded',!h)};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))closeMenu()});
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const p=cur;$('menu').classList.add('hide');if(!p)return;
  if(b.dataset.act==='reset'){p.sOn=false;p.crop=null;p.recrop=null;p.upOn=p.shOn=p.brOn=undefined;showOrig=false;refresh()}
  else if(b.dataset.act==='save'){finOnly=p;open('fin')}
  else{const i=photos.indexOf(p),last=photos.length===1;drop(p);if(photos.length)draw();toast('Photo removed',()=>{photos.splice(Math.min(i,photos.length),0,p);cur=p;reset1();if(last)open('photo');refresh()});setTimeout(()=>{if(!photos.includes(p)){Object.values(p.urls).forEach(URL.revokeObjectURL);p.urls={};Object.values(renders[p.id]||{}).forEach(URL.revokeObjectURL);delete renders[p.id];for(const k of [...aiPx.keys()])if(k.startsWith(p.id+'|'))aiPx.delete(k)}},8000)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['set','grid','crop'].includes(topOf())){history.back();return}if(!['photo','set'].includes(topOf())||stack().includes('grid')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
-{let s=null;const v=$('view');v.addEventListener('pointerdown',e=>{s=e.isPrimary?{x:e.clientX,y:e.clientY}:null});v.addEventListener('pointercancel',()=>{s=null});v.addEventListener('dragstart',e=>e.preventDefault());
- v.addEventListener('pointerup',e=>{if(!s||full)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;s=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['set','grid','crop','full'].includes(topOf())){history.back();return}if(!['photo','set','full'].includes(topOf())||stack().includes('grid')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+// tap (on lift) = photo only and back; hold = original until lift; swipe = next photo; when full size, pinch or scroll to zoom and drag to move
+const isFull=()=>topOf()==='full',wideUi=matchMedia('(min-width:900px),(min-width:640px) and (max-height:500px)');
+{const v=$('view'),pts=new Map();let s=null,hold=null,held=false,noTap=false,pin=null;const at=e=>{const r=v.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+ const drop0=()=>{clearTimeout(hold);hold=null;if(held){held=false;showOrig=s0;draw()}};let s0=false;
+ const pinch=()=>{const [a,b]=[...pts.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+ v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const q=at(e);if(!pts.size){noTap=!$('menu').classList.contains('hide');s=q}pts.set(e.pointerId,q);try{v.setPointerCapture(e.pointerId)}catch(x){}
+  if(pts.size===1){if(cur&&cur.ready)hold=setTimeout(()=>{hold=null;held=noTap=true;s0=showOrig;showOrig=true;draw()},300)}
+  else{noTap=true;s=null;drop0();if(pts.size===2&&isFull())pin=pinch()}});
+ v.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const q=at(e);pts.set(e.pointerId,q);
+  if(pin&&pts.size===2){const n=pinch();z.x+=n.x-pin.x;z.y+=n.y-pin.y;zoomTo(z.s*n.d/pin.d,n.x,n.y);putZ();pin=n;return}
+  if(s&&!held&&Math.hypot(q.x-s.x,q.y-s.y)>10){clearTimeout(hold);hold=null;noTap=true}
+  if(noTap&&!held&&isFull()&&zoomed()&&pts.size===1){z.x+=q.x-o.x;z.y+=q.y-o.y;putZ()}});
+ const up=(e,ok)=>{if(!pts.has(e.pointerId))return;const q=at(e),was=held;pts.delete(e.pointerId);drop0();
+  if(pin&&pts.size<2){pin=null;if(!zoomed())reset0()}
+  if(ok&&s&&!was&&!zoomed()&&!pts.size){const dx=q.x-s.x,dy=q.y-s.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)}
+  if(!pts.size)s=null;if(!ok)noTap=true};
+ v.addEventListener('pointerup',e=>up(e,true));v.addEventListener('pointercancel',e=>up(e,false));
+ // acting on click, not pointerup, so the same tap cannot also press a button that just appeared under the finger
+ const tap=()=>{if(!cur||!cur.ready)return;if(isFull()||topOf()==='set'&&!wideUi.matches)history.back();else open('full')};
+ v.addEventListener('click',()=>{v.blur();if(noTap){noTap=false;return}tap()});
+ v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)tap()}else if(isFull()&&'+=-'.includes(e.key))zoomTo(z.s*(e.key==='-'?1/1.4:1.4),v.clientWidth/2,v.clientHeight/2)});
+ v.addEventListener('wheel',e=>{if(!isFull())return;e.preventDefault();const q=at(e);zoomTo(z.s*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.012:.004)),q.x,q.y)},{passive:false});
+ v.addEventListener('contextmenu',e=>e.preventDefault());v.addEventListener('dragstart',e=>e.preventDefault());addEventListener('resize',()=>{if(z.s>1)putZ()})}
+// each hint shows once, for a few seconds, on the photo
+let hint='',hintT=null;const seenTips=new Set();
+function tips(){if(hint||showOrig||!cur||!cur.ready)return;const t=topOf(),touch=matchMedia('(pointer:coarse)').matches,k=t==='full'?'full':t!=='photo'?'':!seenTips.has('tap')?'tap':!seenTips.has('size')&&useCrop()?'size':'';if(!k||seenTips.has(k))return;
+ hint=k==='full'?touch?'Pinch to zoom. Tap to go back.':'Scroll to zoom. Click to go back.':k==='tap'?`${touch?'Tap':'Click'} for full size. Hold for original.`:`Cropped for ${cropMode==='sq'?'square':cropMode}. Change it in Project.`;
+ seenTips.add(k);snap();if(chipBase(cur)===hint)chip(hint);hintT=setTimeout(endTip,4500)}
+function endTip(){clearTimeout(hintT);if(!hint)return;hint='';if(cur&&cur.ready)chip(chipBase(cur));setTimeout(tips,400)}
 
 // ---------- settings for all photos ----------
-$('setBtn').onclick=()=>{doneTip();open('set')};$('tipB').onclick=()=>{doneTip();open('set')};$('setX').onclick=()=>history.back();
+document.querySelectorAll('.proj').forEach(b=>b.onclick=()=>{seenTips.add('size');snap();if(topOf()==='set')history.back();else open('set')});$('setX').onclick=()=>history.back();
 $('keepB').onclick=()=>{markChanged=true;if(stack().includes('grid')){history.back()}else backTo('photo',()=>{markChanged=true;open('grid')})};
-document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(busyExport||cropMode===b.dataset.c)return;cropMode=b.dataset.c;if(useCrop())for(const p of photos)if(cropMine(p)){p.recrop=cropMode;p.seen.delete('crop'+cropMode)}showOrig=false;setFull(false);snap();refresh()});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(busyExport||cropMode===b.dataset.c)return;cropMode=b.dataset.c;if(useCrop())for(const p of photos)if(cropMine(p)){p.recrop=cropMode;p.seen.delete('crop'+cropMode)}showOrig=false;reset0();snap();refresh()});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(busyExport)return;const k=b.dataset.g;if(k==='up')fixUp=!fixUp;else if(k==='sh')fixSh=!fixSh;else fixLift=!fixLift;snap();refresh()});
-const showMore=v=>{$('crop2').classList.toggle('hide',!v);$('szMore').setAttribute('aria-expanded',v);$('szMore').textContent=v?'Fewer sizes':'More sizes'};
+const showMore=v=>{$('crop2').classList.toggle('hide',!v);$('szMore').setAttribute('aria-expanded',v);$('szMore').textContent=v?'Less':'More'};
 $('szMore').onclick=()=>showMore($('crop2').classList.contains('hide'));
 
 // ---------- finish and save ----------
@@ -1802,15 +1826,15 @@ let finOnly=null;const finList=()=>finOnly&&photos.includes(finOnly)?[finOnly]:p
 function drawFin(){const all=finList(),wait=all.some(p=>!pcNow(p))||!!adding,rows=[];let good=0;
  for(const p of all){const pc=pcNow(p),n=photos.indexOf(p)+1,bl=pc&&pc.verdict==='blurry',sh=pc&&pc.short,ti=p.tilt&&(!p.sOn||p.finFix);if(!bl&&!sh&&!ti&&!p.out){good++;continue}
   const x=(t,s,b)=>rows.push(`<div class="rw"><button class="th2" data-see="${p.id}" aria-label="See photo ${n}"><img alt="" src="${thumb(p)}"></button><div class="x"><b>Photo ${n} ${t}</b><small>${s}</small></div>${b}</div>`),pill=(a,t,c='')=>`<button class="pill ${c}" data-fin="${a}" data-id="${p.id}">${t}</button>`;
-  if(p.out)x('is left out','It will not be saved',pill('in','Put back'));
+  if(p.out)x('is left out','It will not be exported',pill('in','Put back'));
   else{if(bl||sh)x(bl?'is blurry':'is low resolution',bl?'Will print soft':`Too small for ${esc(sizeName())}`,finOnly?'':pill('out','Leave out'));
    if(ti)p.sOn?x('is straightened','Fixed',pill('tilt','Undo')):x('is tilted','We can straighten it',pill('tilt','Fix','o'))}}
  const h=(good?`<div class="rw"><span class="ok">${I('ck')}</span><div class="x"><b>${good} look${good===1?'s':''} good</b><small>Nothing left to do</small></div></div>`:'')+rows.join('');
  htm($('finL'),h);const n=all.filter(p=>!p.out).length;$('finS').textContent=`${plural(n)}, ${useCrop()?`sized for ${sizeName()} prints`:'not cropped'}${wait?'. Still checking...':''}`;
- $('dl').disabled=!n||busyExport;htm($('dl'),I('save',20)+(finOnly?'Save this photo':n===photos.length&&n>1?`Save all ${n}`:`Save ${plural(n)}`));if(!busyExport&&!$('emsg').dataset.err)$('emsg').textContent='Saved as new copies at 300 DPI. Date and camera are kept, location is removed.'}
+ $('dl').disabled=!n||busyExport;htm($('dl'),I('save',20)+(finOnly?'Export this photo':`Export ${plural(n)}`));if(!busyExport&&!$('emsg').dataset.err)$('emsg').textContent='Exported as new copies at 300 DPI. Date and camera are kept, location is removed.'}
 $('finL').onclick=e=>{if(busyExport)return;const s=e.target.closest('[data-see]');if(s){const p=photos.find(x=>x.id===s.dataset.see);if(p){select(p);backTo('photo')}return}
  const b=e.target.closest('[data-fin]');if(!b)return;const p=photos.find(x=>x.id===b.dataset.id);if(!p)return;if(b.dataset.fin==='tilt'){p.sOn=!p.sOn;p.finFix=true;refresh()}else{p.out=b.dataset.fin==='out';drawFin()}};
-document.querySelectorAll('.saveall').forEach(b=>b.onclick=()=>{finOnly=null;for(const p of photos)p.finFix=false;const s=stack();if(s.at(-1)==='set')backTo(s.at(-2),()=>open('fin'));else open('fin')});
+document.querySelectorAll('.expo').forEach(b=>b.onclick=()=>{finOnly=null;for(const p of photos)p.finFix=false;const s=stack();if(s.at(-1)==='set')backTo(s.at(-2),()=>open('fin'));else open('fin')});
 $('cancel').onclick=()=>{stopFlag=true;$('emsg').textContent='Stopping...'};
 function saveFile(){if(!lastSave)return;const a=document.createElement('a'),u=URL.createObjectURL(lastSave.data);a.href=u;a.download=lastSave.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const emsg=(t,err)=>{$('emsg').textContent=t;$('emsg').dataset.err=err?1:''};
@@ -1818,33 +1842,32 @@ $('dl').onclick=async()=>{const list=finList().filter(p=>!p.out);if(!list.length
  busyExport=true;stopFlag=false;$('dl').classList.add('hide');$('cancel').classList.remove('hide');$('eprog').classList.remove('hide');$('ebar').style.width='0';
  const files=[],used=new Set(),fails=[];let end='';
  try{
-  while(adding||list.some(p=>!pcNow(p))){emsg('Still checking photos, then saving starts...');if(stopFlag)break;if(!printBusy)runPrint();await new Promise(r=>setTimeout(r,250))}
+  while(adding||list.some(p=>!pcNow(p))){emsg('Still checking photos, then export starts...');if(stopFlag)break;if(!printBusy)runPrint();await new Promise(r=>setTimeout(r,250))}
   for(let i=0;i<list.length&&!stopFlag;i++){const p=list[i];emsg(`Preparing photo ${i+1} of ${list.length}...`);$('ebar').style.width=(i/list.length*100)+'%';await paintTick();
    try{const ex=exifBytes(await p.meta);files.push({name:outName(p,used),data:await gradeFull(p,ex,(a,b)=>{if(stopFlag)throw new Error('stopped');emsg(`Preparing photo ${i+1} of ${list.length}: enlarging, ${Math.round(a/b*100)}%`)})})}catch(e){console.warn(e);fails.push(p.name)}}
-  if(stopFlag){end='Stopped. Nothing was saved.';return}
+  if(stopFlag){end='Stopped. Nothing was exported.';return}
   if(!files.length){end='Could not prepare these photos.';return}
   $('ebar').style.width='100%';let name,data;
   if(files.length===1){name=files[0].name;data=new Blob([files[0].data],{type:'image/jpeg'})}
   else{emsg('Packing the zip...');const Z=await zipLib(),z=new Z();for(const f of files)z.file(f.name,f.data,{binary:true});data=await z.generateAsync({type:'blob',compression:'STORE'});name=`Prints_${sizeTag()}_${files.length}_photos.zip`}
-  if(stopFlag){end='Stopped. Nothing was saved.';return}
+  if(stopFlag){end='Stopped. Nothing was exported.';return}
   window.__lastExport={name,data,count:files.length,fails};lastSave={name,data,files:files.map(f=>new File([f.data],f.name,{type:'image/jpeg'}))};
   const can=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:lastSave.files})}catch(e){return false}})()),share=can&&(isIOS||/Android/i.test(navigator.userAgent));
   const miss=fails.length?` Could not prepare: ${fails.join(', ')}.`:'',order=useCrop()?` Order ${files.length>1?'them':'it'} as ${cropMode==='sq'?'square':cropMode} so the lab does not crop ${files.length>1?'them':'it'} again.`:'';
-  $('svShare').classList.toggle('hide',!share);$('svFile').textContent=share?(files.length>1?'Download zip':'Download'):'Download again';
-  $('svT').textContent=`${plural(files.length)} ${share?'ready':'saved'}`;$('svP').textContent=(share?files.length>1?'One more tap to save them.':'One more tap to save it.':'Check your downloads.')+order+miss;
+  $('svShare').classList.toggle('hide',!share);$('svFile').textContent=share?(files.length>1?'Download zip instead':'Download instead'):'Export again';
+  $('svT').textContent=`${plural(files.length)} ${share?'ready':'exported'}`;$('svP').textContent=(share?`One more tap to put ${files.length>1?'them':'it'} in your Photos app.`:'Check your downloads.')+order+miss;
   if(!share)saveFile();history.replaceState({s:[...stack().slice(0,-1),'saved']},'');route()
  }catch(e){console.warn(e);end='Could not finish: '+(e&&e.message||e)+'. Try again.'}
  finally{busyExport=false;$('dl').classList.remove('hide');$('cancel').classList.add('hide');$('eprog').classList.add('hide');emsg(end,!!end);if(topOf()==='fin')drawFin()}};
 $('svFile').onclick=saveFile;
-$('svShare').onclick=async()=>{if(!lastSave)return;try{await navigator.share({files:lastSave.files});$('svP').textContent='Shared. If you chose Save Images, they are in Photos now.'}catch(e){if(e&&e.name!=='AbortError')$('svP').textContent='Could not open sharing here. Use Download instead.'}};
+$('svShare').onclick=async()=>{if(!lastSave)return;try{await navigator.share({files:lastSave.files});$('svP').textContent='Shared. If you chose Save Images, they are in Photos now.'}catch(e){if(e&&e.name!=='AbortError')$('svP').textContent='Could not open sharing here. Use the download button instead.'}};
 $('svSize').onclick=()=>backTo('photo',()=>open('set'));
 $('svNew').onclick=()=>{const old=photos,n=stack().length;photos=[];cur=null;lastSave=null;finOnly=null;reset1();for(const p of old){Object.values(p.urls).forEach(URL.revokeObjectURL);URL.revokeObjectURL(p.orig)}for(const m of Object.values(renders))Object.values(m).forEach(URL.revokeObjectURL);renders={};aiPx.clear();history.go(-n);route()};
 
 // ---------- keep choices across reloads ----------
 const SAVEKEY='fotolab.print.v2';
-function snap(){try{localStorage.setItem(SAVEKEY,JSON.stringify({fixUp,fixSh,fixLift,cropMode,tipDone}))}catch(e){}}
-function doneTip(){if(!tipDone){tipDone=true;snap()}}
-try{const d=JSON.parse(localStorage.getItem(SAVEKEY)||'{}')||{};fixUp=d.fixUp!==false;fixSh=d.fixSh!==false;fixLift=d.fixLift!==false;tipDone=!!d.tipDone;if(Object.hasOwn(SIZES,d.cropMode))cropMode=d.cropMode}catch(e){}
+function snap(){try{localStorage.setItem(SAVEKEY,JSON.stringify({fixUp,fixSh,fixLift,cropMode,tips:[...seenTips]}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(SAVEKEY)||'{}')||{};fixUp=d.fixUp!==false;fixSh=d.fixSh!==false;fixLift=d.fixLift!==false;for(const k of d.tips||[])seenTips.add(k);if(Object.hasOwn(SIZES,d.cropMode))cropMode=d.cropMode}catch(e){}
 showMore(MORE.includes(cropMode));route();
 window.__grade={get photos(){return photos},get cur(){return cur},stack,plan,geom,pcNow,get printBusy(){return printBusy},get exporting(){return busyExport}};
 }
