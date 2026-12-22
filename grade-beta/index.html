@@ -100,7 +100,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Print prep <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">beta 5</span></h1>
+ <h1>Print prep <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">beta 6</span></h1>
  <p class="lede">Get your photos ready to print. Add them, pick a print size, and download files sized for the lab. Photos that are too blurry or too small are flagged before you pay for the print.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
@@ -1460,6 +1460,13 @@ async function drawInfo(){
  $('itab').innerHTML='<tr>'+H.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>`<td>${v===''?'<span style="color:var(--bad)">missing</span>':esc(v)}</td>`).join('')+'</tr>').join('');
 }
 
+// ---------- back button: each open view gets a history step ----------
+const layers=()=>['cmp','ced'].filter(k=>$(k).open),depth=()=>history.state&&history.state.layer||0;
+function showLayer(k){if($(k).open)return;$(k).showModal();history.pushState({layer:layers().length},'')}
+if(depth())history.replaceState(null,'');
+addEventListener('popstate',()=>{const o=layers();while(o.length>depth())$(o.pop()).close()});
+for(const k of ['cmp','ced'])$(k).addEventListener('close',()=>{if(depth()>layers().length)history.back()});
+
 // ---------- adding photos ----------
 function say(el,t,cls){el.textContent=t;el.className='msg'+(cls?' '+cls:'')}
 async function addFiles(list){
@@ -1506,7 +1513,7 @@ const cropSig=p=>{const c=cropOf(p);return '|c'+cropMode+(c.turn?'t':'')+c.cx.to
 async function cropURL(url,b){const im=new Image();im.src=url;await im.decode();const c=canvas(b.w,b.h);c.getContext('2d').drawImage(im,b.x,b.y,b.w,b.h,0,0,b.w,b.h);return new Promise(r=>c.toBlob(x=>r(URL.createObjectURL(x)),'image/jpeg',.88))}
 function dkey(p){return pkey(p)+(useCrop()?cropSig(p):'')}
 let edP=null;
-function openCrop(p){edP=p;const c=cropOf(p);$('cturn').classList.toggle('hide',SIZES[cropMode].r===1);$('cimg').src=p.urls[pkey(p)]||p.orig;$('ced').showModal();
+function openCrop(p){edP=p;const c=cropOf(p);$('cturn').classList.toggle('hide',SIZES[cropMode].r===1);$('cimg').src=p.urls[pkey(p)]||p.orig;showLayer('ced');
  const ZMAX=4,clz=z=>Math.max(1,Math.min(ZMAX,z));c.z=clz(c.z||1);
  const res=()=>{const g=geom(p),dpi=Math.round(g.long/SIZES[cropMode].long);
   $('cres').textContent=`${g.b.w} × ${g.b.h} px: ${dpi} DPI at ${sizeName()}${dpi>=DPI*LOWRES?'.':dpi*2>=DPI*LOWRES?', will be enlarged to 300.':', low resolution at this size.'}`};
@@ -1724,7 +1731,7 @@ document.addEventListener('keydown',e=>{if(!$('cmp').open||$('ced').open||/INPUT
  v.addEventListener('click',e=>{if(swiped){swiped=false;e.stopImmediatePropagation()}},true)}
 function cmpZoom(full){const v=$('cmpView');v.classList.toggle('full',full);$('cmpImg').style.width=full&&$('cmpImg').naturalWidth?($('cmpImg').naturalWidth/(window.devicePixelRatio||1))+'px':'';$('cmpZoom').textContent=full?'Fit to screen':'Actual size';
  if(full){v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2}}
-async function openCmp(p){if(!p||!p.ready)return;cmpP=p;cmpShow='after';cmpSig='';$('cmpImg').removeAttribute('src');$('cmp').showModal();cmpZoom(false);await cmpDraw()}
+async function openCmp(p){if(!p||!p.ready)return;cmpP=p;cmpShow='after';cmpSig='';$('cmpImg').removeAttribute('src');showLayer('cmp');cmpZoom(false);await cmpDraw()}
 const cmpFlip=()=>{if(!cmpP)return;cmpShow=cmpShow==='after'?'before':'after';cmpDraw()};
 $('cmpTog').onclick=cmpFlip;$('cmpView').onclick=cmpFlip;$('cmpZoom').onclick=()=>cmpZoom(!$('cmpView').classList.contains('full'));$('cmpX').onclick=()=>$('cmp').close();
 $('cmp').addEventListener('close',()=>{cmpP=null;refresh()});
