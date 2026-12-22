@@ -124,9 +124,9 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 14</span></h1>
+ <h1>Print prep<span id="ver">beta 15</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
- <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b><span>About 10 works best, up to 30. Your photos stay on this device.</span></label>
+ <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
  <footer>Uses <a href="https://github.com/jdeal/jpeg-js">jpeg-js</a> (BSD), <a href="https://github.com/MikeKovarik/exifr">exifr</a>, <a href="https://stuk.github.io/jszip/">JSZip</a> (MIT) and <a href="https://github.com/catdad-experiments/libheif-js">libheif</a> (LGPL-3.0). Print checks use <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT), the <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> face finder by Shiqi Yu (MIT), and <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> by Philip Hofmann (CC BY 4.0). <a href="../">Fotolab</a></footer>
 </div>
@@ -1671,12 +1671,12 @@ $('resume').onclick=()=>open('photo');
 // ---------- adding photos ----------
 let adding=null;
 async function addFiles(list){
- const files=[...list].filter(f=>f.type.startsWith('image/')||isHeic(f)).slice(0,MAX-photos.length);
- if(!files.length){if(list.length){const m=photos.length>=MAX?`Up to ${MAX} photos at a time.`:'Those files are not photos.';$('lmsg').textContent=m;if(stack().length)toast(m)}return}
+ const all=[...list].filter(f=>f.type.startsWith('image/')||isHeic(f)),files=all.slice(0,MAX-photos.length),over=all.length-files.length;
+ if(!files.length){if(list.length){const m=photos.length>=MAX?`You already have ${MAX} photos, the most you can do at once.`:'Those files are not photos.';$('lmsg').textContent=m;if(stack().length)toast(m)}return}
  $('lmsg').textContent='';exifLib().catch(()=>{});const first=!photos.length;
  const slots=files.map(f=>({file:f,name:f.name,id:Math.random().toString(36).slice(2),ready:false,urls:{},seen:new Set()}));photos.push(...slots);
  if(!cur)cur=slots[0];
- if(!stack().length)open('photo');else if(!first)toast(`${plural(slots.length)} added`);
+ if(!stack().length)open('photo');if(over)toast(`${MAX} photos is the most at once, so the last ${over===1?'one was':over+' were'} not added.`);else if(!first)toast(`${plural(slots.length)} added`);
  const st=adding||(adding={n:0,done:0});st.n+=slots.length;const bad=[];let next=0;ui();
  async function one(){while(next<slots.length){const p=slots[next++];
   try{const bm=await bitmapOf(p.file);p.W=bm.width;p.H=bm.height;p.prev=scaled(bm,PREV);bm.close&&bm.close();
