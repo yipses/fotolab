@@ -124,7 +124,7 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 13</span></h1>
+ <h1>Print prep<span id="ver">beta 14</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b><span>About 10 works best, up to 30. Your photos stay on this device.</span></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -1403,12 +1403,12 @@ function toURL(px,q=.88){const c=canvas(px.w,px.h);c.getContext('2d').putImageDa
 async function readMeta(file){
  try{const ex=await exifLib();const m=await ex.parse(file,{tiff:true,exif:true,gps:true,ifd1:false,interop:false,reviveValues:false,translateValues:false,mergeOutput:true});return m||{}}catch(e){return {}}
 }
-function exifBytes(m){ // minimal EXIF: camera, date taken, time zone; never location
+function exifBytes(m,dpi){ // minimal EXIF: camera, date taken, time zone; never location
  const s=v=>typeof v==='string'?v.replace(/\0+$/,'').trim():'';
  const dt=s(m.DateTimeOriginal)||s(m.CreateDate);
  const ifd0=[],exif=[];
  if(s(m.Make))ifd0.push([0x010F,s(m.Make)]);if(s(m.Model))ifd0.push([0x0110,s(m.Model)]);
- ifd0.push([0x0112,1],[0x011A,DPI],[0x011B,DPI],[0x0128,2]);if(dt)ifd0.push([0x0132,dt]);
+ ifd0.push([0x0112,1],[0x011A,dpi],[0x011B,dpi],[0x0128,2]);if(dt)ifd0.push([0x0132,dt]);
  if(dt){exif.push([0x9003,dt]);exif.push([0x9004,s(m.CreateDate)||dt]);if(s(m.OffsetTimeOriginal)){exif.push([0x9010,s(m.OffsetTimeOriginal)]);exif.push([0x9011,s(m.OffsetTimeOriginal)])}}
  exif.push([0xA001,1]);ifd0.push([0x8769,null]);
  const enc=new TextEncoder(),buf=[],u16=v=>buf.push(v&255,v>>8&255),u32=v=>buf.push(v&255,v>>8&255,v>>16&255,v>>>24&255);
@@ -1426,10 +1426,11 @@ function exifBytes(m){ // minimal EXIF: camera, date taken, time zone; never loc
  return new Uint8Array([0x45,0x78,0x69,0x66,0,0,...buf]);
 }
 const ICC=Uint8Array.from(atob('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'),c=>c.charCodeAt(0));
-function finish(j,ex){ // rebuild the header: 300 DPI, camera and date, sRGB profile; drop any other app data
- let p=2;const keep=[];while(j[p]===0xFF&&j[p+1]!==0xDA){const n=2+(j[p+2]<<8|j[p+3]),t=j[p+1];if(!(t>=0xE0&&t<=0xED||t===0xEF))keep.push(j.subarray(p,p+n));p+=n}
+function finish(j,m){ // rebuild the header: the real DPI at the chosen print size, camera and date, sRGB profile; drop any other app data
+ let p=2,long=0;const keep=[];while(j[p]===0xFF&&j[p+1]!==0xDA){const n=2+(j[p+2]<<8|j[p+3]),t=j[p+1];if(t>=0xC0&&t<=0xC2)long=Math.max(j[p+5]<<8|j[p+6],j[p+7]<<8|j[p+8]);if(!(t>=0xE0&&t<=0xED||t===0xEF))keep.push(j.subarray(p,p+n));p+=n}
+ const dpi=Math.round(long/SIZES[cropMode].long)||DPI,ex=exifBytes(m,dpi);
  const seg=(t,...b)=>{const n=b.reduce((a,x)=>a+x.length,2);return [Uint8Array.of(0xFF,t,n>>8,n&255),...b]},tx=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
- const parts=[Uint8Array.of(0xFF,0xD8),...seg(0xE0,tx('JFIF\0'),Uint8Array.of(1,1,1,DPI>>8,DPI&255,DPI>>8,DPI&255,0,0)),...seg(0xE1,ex),...seg(0xE2,tx('ICC_PROFILE\0\x01\x01'),ICC),...keep,j.subarray(p)];
+ const parts=[Uint8Array.of(0xFF,0xD8),...seg(0xE0,tx('JFIF\0'),Uint8Array.of(1,1,1,dpi>>8,dpi&255,dpi>>8,dpi&255,0,0)),...seg(0xE1,ex),...seg(0xE2,tx('ICC_PROFILE\0\x01\x01'),ICC),...keep,j.subarray(p)];
  const o=new Uint8Array(parts.reduce((a,x)=>a+x.length,0));let q=0;for(const x of parts){o.set(x,q);q+=x.length}return o}
 // ---------- worker for full size work ----------
 let worker=null,wid=0;const pending=new Map();
@@ -1844,7 +1845,7 @@ $('dl').onclick=async()=>{const list=finList().filter(p=>!p.out);if(!list.length
  try{
   while(adding||list.some(p=>!pcNow(p))){emsg('Still checking photos, then export starts...');if(stopFlag)break;if(!printBusy)runPrint();await new Promise(r=>setTimeout(r,250))}
   for(let i=0;i<list.length&&!stopFlag;i++){const p=list[i];emsg(`Preparing photo ${i+1} of ${list.length}...`);$('ebar').style.width=(i/list.length*100)+'%';await paintTick();
-   try{const ex=exifBytes(await p.meta);files.push({name:outName(p,used),data:await gradeFull(p,ex,(a,b)=>{if(stopFlag)throw new Error('stopped');emsg(`Preparing photo ${i+1} of ${list.length}: enlarging, ${Math.round(a/b*100)}%`)})})}catch(e){console.warn(e);fails.push(p.name)}}
+   try{const ex=await p.meta;files.push({name:outName(p,used),data:await gradeFull(p,ex,(a,b)=>{if(stopFlag)throw new Error('stopped');emsg(`Preparing photo ${i+1} of ${list.length}: enlarging, ${Math.round(a/b*100)}%`)})})}catch(e){console.warn(e);fails.push(p.name)}}
   if(stopFlag){end='Stopped. Nothing was exported.';return}
   if(!files.length){end='Could not prepare these photos.';return}
   $('ebar').style.width='100%';let name,data;
