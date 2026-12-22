@@ -57,7 +57,7 @@ b{font-weight:800}
 .go{height:48px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap;padding:0 14px;flex:none}
 .go em{font-style:normal;font-size:13px;line-height:21px;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}.go small{font-size:13px;font-weight:600;color:var(--mute)}
 .bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px max(8px,env(safe-area-inset-bottom));position:relative}.bar .go{flex:1;padding:0 6px}
-.topg,.wide{display:none}.rg{display:contents}.new{align-self:center;min-height:44px;margin-top:4px;padding:0 16px;font-size:14px;font-weight:700;color:var(--mute);flex:none}.newq{display:flex;align-items:center;gap:8px;margin-top:10px;flex:none}.newq b{flex:1;font-size:14px;line-height:19px}.newq .btn{height:44px;font-size:14px;padding:0 14px;flex:none}.newq.hide,.new.hide{display:none}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
+.topg,.wide{display:none}.rg{display:contents}#newB{margin-top:10px;height:46px;font-size:15px;flex:none}#newQ{margin:auto;border:0;border-radius:20px;padding:22px;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);color-scheme:light}#newQ::backdrop{background:#000a}#newQ b{font-size:20px}#newQ p{margin:6px 0 18px;font-size:15px;font-weight:600;color:var(--mute)}#newQ div{display:flex;gap:10px}#newQ .btn{flex:1;height:48px;font-size:15px}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
 .dr{display:flex;gap:10px;align-items:center}
 .btn{height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 20px;gap:8px;white-space:nowrap;flex:none}
 .btn.s{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -124,7 +124,7 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 17</span></h1>
+ <h1>Print prep<span id="ver">beta 18</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -152,7 +152,7 @@ b{font-weight:800}
   <button class="tg" role="switch" data-g="sh"><i data-i="sharp"></i><span><b>Sharpen</b><small id="nSh"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="br"><i data-i="sun"></i><span><b>Brighten</b><small id="nBr"></small></span><i class="sw"></i></button>
   <div class="keep hide" id="keep"><span id="keepT"></span><button class="u" id="keepB">Show</button></div>
-  <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button><button class="new" id="newB">Start new photos</button><div class="newq hide" id="newQ" role="group" aria-labelledby="newT"><b id="newT"></b><button class="btn s" id="newNo">Cancel</button><button class="btn" id="svNew">Start new</button></div></aside>
+  <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button><button class="btn s" id="newB">Start new photos</button></aside>
 </div>
 <div class="pg hide" id="crop"><div class="top"><span class="cnt" id="cttl" style="padding-left:10px"></span><span class="sp"></span><button class="btn" id="cdone" style="background:#fff;color:var(--ink);height:44px;font-size:15px">Done</button></div><div class="cw"><div class="cbox" id="cbox"><img id="cimg" alt=""><div class="cframe" id="cframe"><i data-k="nw"></i><i data-k="ne"></i><i data-k="sw"></i><i data-k="se"></i></div></div></div>
  <div class="cb2"><p>Drag a corner to resize. Drag inside to move. <br><span id="cres"></span></p><div class="dr"><button class="tb" id="cturn">Turn frame</button><button class="tb" id="cctr">Center on people</button><button class="tb" id="creset">Reset</button></div></div></div>
@@ -160,6 +160,7 @@ b{font-weight:800}
  <p class="m" id="emsg" style="text-align:center;margin-bottom:12px;font-size:14px" aria-live="polite"></p><div class="prog hide" id="eprog"><i id="ebar"></i></div><button class="btn" id="dl"></button><button class="btn s hide" id="cancel">Stop</button></div></div>
 <div class="pg hide" id="saved"><div class="top"><button class="ib" data-back data-i="l" aria-label="Back to photos"></button><b>Photos</b></div><div class="pb" style="text-align:center"><span class="sp"></span><span class="ok" style="width:84px;height:84px;margin:0 auto 20px" data-i="ck,44"></span><h2 id="svT"></h2><p class="m" id="svP" style="font-size:16px;margin:8px 20px 0" aria-live="polite"></p><span class="sp"></span>
  <button class="btn" id="svShare">Save to Photos</button><button class="btn s" id="svFile">Download instead</button><button class="btn" id="svDone">Done</button></div></div>
+<dialog id="newQ" aria-labelledby="newT"><b id="newT">Start new photos?</b><p id="newP"></p><div><button class="btn s" id="newNo">Cancel</button><button class="btn" id="svNew">Start new</button></div></dialog>
 <div class="toast hide" id="toast" role="status"><span id="toastT"></span><button class="u" id="toastB">Undo</button></div>
 <script id="engine">
 // Grading engine: pure functions, no DOM. Works on Uint8 RGBA (or RGB with stride) arrays.
@@ -1783,7 +1784,7 @@ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const p=cur;$(
  if(b.dataset.act==='reset'){p.sOn=false;p.crop=null;p.recrop=null;p.upOn=p.shOn=p.brOn=undefined;showOrig=false;refresh()}
  else if(b.dataset.act==='save'){finOnly=p;open('fin')}
  else{const i=photos.indexOf(p),last=photos.length===1;drop(p);if(photos.length)draw();toast('Photo removed',()=>{photos.splice(Math.min(i,photos.length),0,p);cur=p;reset1();if(last)open('photo');refresh()});setTimeout(()=>{if(!photos.includes(p)){Object.values(p.urls).forEach(URL.revokeObjectURL);p.urls={};Object.values(renders[p.id]||{}).forEach(URL.revokeObjectURL);delete renders[p.id];for(const k of [...aiPx.keys()])if(k.startsWith(p.id+'|'))aiPx.delete(k)}},8000)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['set','grid','crop','full'].includes(topOf())){history.back();return}if(!['photo','set','full'].includes(topOf())||stack().includes('grid')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+document.addEventListener('keydown',e=>{if($('newQ').open)return;if(e.key==='Escape'&&['set','grid','crop','full'].includes(topOf())){history.back();return}if(!['photo','set','full'].includes(topOf())||stack().includes('grid')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
 // tap (on lift) = photo only and back; hold = original until lift; swipe = next photo; when full size, pinch or scroll to zoom and drag to move
 const isFull=()=>topOf()==='full',wideUi=matchMedia('(min-width:900px),(min-width:640px) and (max-height:500px)');
 {const v=$('view'),pts=new Map();let s=null,hold=null,held=false,noTap=false,pin=null;const at=e=>{const r=v.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -1865,8 +1866,8 @@ $('svFile').onclick=()=>{saveFile();handed()};
 $('svShare').onclick=async()=>{if(!lastSave)return;try{await navigator.share({files:lastSave.files});handed();$('svT').textContent=$('svT').textContent.replace('ready','exported');$('svP').textContent='Shared. If you chose Save Images, they are in Photos now.'}catch(e){if(e&&e.name!=='AbortError')$('svP').textContent='Could not open sharing here. Use the download button instead.'}};
 $('svDone').onclick=()=>backTo('photo');
 // starting over throws away every edit, so it lives in Settings and asks first
-const askNew=v=>{$('newQ').classList.toggle('hide',!v);$('newB').classList.toggle('hide',v);if(v){$('newT').textContent=photos.length===1?'Clear this photo?':`Clear all ${photos.length} photos?`;$('newQ').scrollIntoView({block:'nearest'});$('newNo').focus()}};
-$('newB').onclick=()=>{if(!busyExport)askNew(true)};$('newNo').onclick=()=>{askNew(false);$('newB').focus()};
+const askNew=v=>{const d=$('newQ');if(!v){if(d.open)d.close();return}const n=photos.length;$('newP').textContent=n===1?'This clears your photo and any changes you made to it.':`This clears all ${n} photos and any changes you made to them.`;d.showModal();$('newNo').focus()};
+$('newB').onclick=()=>{if(!busyExport)askNew(true)};$('newNo').onclick=()=>askNew(false);$('newQ').onclick=e=>{if(e.target===$('newQ')){const r=$('newQ').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)askNew(false)}};
 $('svNew').onclick=()=>{askNew(false);const old=photos,n=stack().length;photos=[];cur=null;lastSave=null;finOnly=null;reset1();for(const p of old){Object.values(p.urls).forEach(URL.revokeObjectURL);URL.revokeObjectURL(p.orig)}for(const m of Object.values(renders))Object.values(m).forEach(URL.revokeObjectURL);renders={};aiPx.clear();history.go(-n);route()};
 
 // ---------- keep choices across reloads ----------
