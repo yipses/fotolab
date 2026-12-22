@@ -47,6 +47,8 @@ h2{font-size:15px;font-weight:600;color:var(--mute);margin:28px 0 10px}
 .fx button:focus-visible{outline:3px solid #f2eee8;outline-offset:1px}
 .ph.orig .fx{display:none}
 .ph .cb{position:absolute;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,19,17,.72);color:#f2eee8;display:grid;place-items:center;cursor:pointer;padding:0}
+.ph .cb.auto{background:#3ddc84;color:#0c1a10}.ph .cb.mine{background:#fff;color:#171512;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.cmp .btn.ghost.mine{background:#fff;border-color:#fff;color:#171512}
 .ph .cb svg{width:20px;height:20px}.ph .cb:focus-visible{outline:3px solid #f2eee8;outline-offset:1px}
 .ph.orig .cb{display:none}
 .ph .eb{position:absolute;right:52px;bottom:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,19,17,.72);color:#f2eee8;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -100,7 +102,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Print prep <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">beta 7</span></h1>
+ <h1>Print prep <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">beta 8</span></h1>
  <p class="lede">Get your photos ready to print. Add them, pick a print size, and download files sized for the lab. Photos that are too blurry or too small are flagged before you pay for the print.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
@@ -119,7 +121,7 @@ footer a{color:inherit}
    <button class="btn ghost" id="more">Add more photos</button>
   </div>
   <p class="msg" id="fxmsg" aria-live="polite"></p>
-  <p class="tip">Red: a problem that cannot be fixed. Orange: tap to fix. Green: a fix that is on, tap to turn it off. Tap a photo to check it up close, or hold it to see the original.</p>
+  <p class="tip">Red: a problem that cannot be fixed. Orange: tap to fix. Green: done for you, tap to change it. White: a crop you changed. Tap a photo to check it up close, or hold it to see the original.</p>
   <div class="grid" id="grid"></div>
 
   <div class="exp">
@@ -1510,6 +1512,7 @@ function skinCenter(p){if(p.skinC!==undefined)return p.skinC;const {d,w,h}=p.pre
  return p.skinC=n/tot>.005?{x:sx/n/w,y:sy/n/h}:null}
 function cropOf(p){if(!p.crop){p.crop={cx:.5,cy:.5,turn:false,z:1}}return p.crop}
 function frameRatio(p){const L=SIZES[cropMode].r;if(L===1)return 1;const land=p.W>=p.H,c=cropOf(p);return (land!==c.turn)?L:1/L}
+const cropMine=p=>{const c=p.crop;return !!c&&(c.turn||c.z>1.001||Math.abs(c.cx-.5)>.002||Math.abs(c.cy-.5)>.002)};
 const cropSig=p=>{const c=cropOf(p);return '|c'+cropMode+(c.turn?'t':'')+c.cx.toFixed(3)+','+c.cy.toFixed(3)+'z'+(c.z||1).toFixed(2)};
 async function cropURL(url,b){const im=new Image();im.src=url;await im.decode();const c=canvas(b.w,b.h);c.getContext('2d').drawImage(im,b.x,b.y,b.w,b.h,0,0,b.w,b.h);return new Promise(r=>c.toBlob(x=>r(URL.createObjectURL(x)),'image/jpeg',.88))}
 function dkey(p){return pkey(p)+(useCrop()?cropSig(p):'')}
@@ -1565,7 +1568,7 @@ function drawGrid(){
   if(pc&&pc.low)tags.push(B('u',p.upOn,upT(p)));
   if(pc&&pc.verdict==='soft')tags.push(B('h',p.shOn,shT(p)));
   if(p.ready&&fixLift&&!liftOn(p))tags.push(B('b',0,brT(p)));
-  return `<figure class="ph${p.ready&&p.urls[k]?'':' busy'}" data-id="${p.id}">${u?`<img alt="" src="${u}">`:''}${tags.length?`<div class="fx">${tags.join('')}</div>`:''}${p.ready&&useCrop()?`<button class="cb" aria-label="Adjust crop" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>`:''}<button class="x" aria-label="Remove photo" data-id="${p.id}">×</button></figure>`}).join('');
+  return `<figure class="ph${p.ready&&p.urls[k]?'':' busy'}" data-id="${p.id}">${u?`<img alt="" src="${u}">`:''}${tags.length?`<div class="fx">${tags.join('')}</div>`:''}${p.ready&&useCrop()?`<button class="cb ${cropMine(p)?'mine':'auto'}" aria-label="${cropMine(p)?'Adjust your crop':'Automatic crop, adjust'}" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>`:''}<button class="x" aria-label="Remove photo" data-id="${p.id}">×</button></figure>`}).join('');
  $('grid').querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(p){Object.values(p.urls).forEach(URL.revokeObjectURL)}photos=photos.filter(x=>x.id!==b.dataset.id);if(!photos.length){$('work').classList.add('hide');$('drop').classList.remove('small');say($('lmsg'),'')}delete cmpURL[p.id];for(const k of aiPx.keys())if(k.startsWith(p.id+'|'))aiPx.delete(k);drawGrid();fxSummary();updDl()});
  $('grid').querySelectorAll('.ph').forEach(f=>{const p=photos.find(x=>x.id===f.dataset.id);if(!p||!p.ready)return;const img=f.querySelector('img');
   const show=o=>{if(!img)return;const u=o?p.orig:(p.urls[dkey(p)]||p.orig);img.src=u;f.classList.toggle('orig',o)};
@@ -1714,7 +1717,7 @@ async function cmpDraw(){const p=cmpP;if(!p)return;const tok=++cmpTok;const pc=p
  $('cmpTilt').classList.toggle('hide',!p.tilt);$('cmpTilt').classList.toggle('warn',!p.sOn);$('cmpTilt').setAttribute('aria-pressed',!!p.sOn);$('cmpTilt').textContent=tiltT(p);$('cmpSh').textContent=shT(p);$('cmpUp').textContent=upT(p);$('cmpBr').classList.toggle('hide',!fixLift);$('cmpBr').setAttribute('aria-pressed',liftOn(p));$('cmpBr').textContent=brT(p);
  $('cmpSh').classList.toggle('hide',!canSh);$('cmpSh').setAttribute('aria-pressed',!!p.shOn);
  $('cmpUp').classList.toggle('hide',!canUp);$('cmpUp').setAttribute('aria-pressed',!!p.upOn);
- $('cmpCrop').classList.toggle('hide',!useCrop());$('cmpReset').classList.toggle('hide',!(p.sOn||p.shOn===false||p.upOn===false||p.brOn===false));
+ $('cmpCrop').classList.toggle('hide',!useCrop());$('cmpCrop').textContent='Cropped';$('cmpCrop').classList.toggle('mine',cropMine(p));$('cmpCrop').setAttribute('aria-pressed',!cropMine(p));$('cmpReset').classList.toggle('hide',!(p.sOn||p.shOn===false||p.upOn===false||p.brOn===false||useCrop()&&cropMine(p)));
  $('cmpNote').textContent=cmpInfo(p,pc);
  const mine=()=>tok===cmpTok&&cmpP===p,sig=p.id+geom(p).sig;
  if(after&&sig!==cmpSig){const q=await ensurePrev(p);if(!mine())return;$('cmpImg').src=q;cmpSig=sig}
@@ -1725,7 +1728,7 @@ function cmpGo(d){const L=photos.filter(x=>x.ready),i=L.indexOf(cmpP)+d;if(i<0||
 $('cmpBr').onclick=()=>{if(!cmpP)return;cmpP.brOn=!liftOn(cmpP);cmpDraw()};
 $('cmpTilt').onclick=()=>{if(!cmpP)return;cmpP.sOn=!cmpP.sOn;cmpDraw()};
 $('cmpSh').onclick=()=>{if(!cmpP)return;cmpP.shOn=!cmpP.shOn;cmpDraw()};$('cmpUp').onclick=()=>{if(!cmpP)return;cmpP.upOn=!cmpP.upOn;cmpDraw()};
-$('cmpReset').onclick=()=>{if(!cmpP)return;cmpP.sOn=false;cmpP.brOn=true;cmpP.shOn=true;cmpP.upOn=true;cmpShow='after';cmpDraw()};
+$('cmpReset').onclick=()=>{if(!cmpP)return;cmpP.sOn=false;cmpP.crop=null;cmpP.brOn=true;cmpP.shOn=true;cmpP.upOn=true;cmpShow='after';cmpDraw()};
 $('cmpCrop').onclick=async()=>{const p=cmpP;if(!p)return;await ensurePrev(p);openCrop(p)};
 $('cmpPrev').onclick=()=>cmpGo(-1);$('cmpNext').onclick=()=>cmpGo(1);
 document.addEventListener('keydown',e=>{if(!$('cmp').open||$('ced').open||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){e.preventDefault();cmpGo(-1)}else if(e.key==='ArrowRight'){e.preventDefault();cmpGo(1)}});
