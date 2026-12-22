@@ -124,7 +124,7 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 11</span></h1>
+ <h1>Print prep<span id="ver">beta 12</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b><span>About 10 works best, up to 30. Your photos stay on this device.</span></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -1706,7 +1706,7 @@ function info(p){const pc=pcNow(p);if(!p.ready)return 'Opening...';if(!pc)return
  return `${sizeName()}: ${dpi} DPI${up?' after enlarging':''}. `+(pc.short?'Too small for a crisp print at this size. ':'')+(pc.verdict==='sharp'?'Sharp, so left as is.':pc.verdict==='soft'?(shOf(p)?'Slightly soft, so lightly sharpened.':'Slightly soft.'):'Too blurry to fix.')+(p.tilt&&p.tilt.face?' Straightening may trim a face near the edge.':'')}
 const htm=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 function ui(){if(!photos.length||!cur)return;const p=cur,ix=photos.indexOf(p),pc=pcNow(p),n=photos.length;
- $('pos').textContent=`${ix+1} of ${n}`;for(const k of ['prev','prev2'])$(k).disabled=ix<=0;for(const k of ['next','next2'])$(k).setAttribute('aria-label',ix<n-1?'Next photo':'Finish and export');
+ $('pos').textContent=`${ix+1} of ${n}`;for(const k of ['prev','prev2','next','next2'])$(k).disabled=n<2;
  const isPhoto=topOf()==='photo'||topOf()==='full'||topOf()==='set'&&!stack().includes('grid');if(isPhoto)for(const r of reasons(p))p.seen.add(r);
  const todo=photos.filter(unseen).length,here=isPhoto&&reasons(p).length;$('chk').classList.toggle('hide',!todo);htm($('chk'),`<b>${todo}${here?' more':''} to check${I('r',16)}</b>`);
  const c=checking();$('stat').textContent=adding?`Adding ${Math.min(adding.done+1,adding.n)} of ${adding.n}`:c?`Checking ${n-c+1} of ${n}`:'';$('stat').classList.toggle('hide',!!todo);
@@ -1739,7 +1739,7 @@ $('grid').onclick=e=>{const b=e.target.closest('.t');if(!b)return;if(b.dataset.i
 let tok=0,shown='',renders={};
 const reset1=()=>{showOrig=false;z.s=1;$('img').style.transform='';$('view').classList.remove('z');shown='';$('img').removeAttribute('src')};
 function select(p){if(p===cur)return;if(cur&&cur.recrop&&cur.seen.has('crop'+cur.recrop))cur.recrop=null;cur=p;reset1()}
-function go(d){const i=photos.indexOf(cur)+d;if(i<0)return;if(i>=photos.length){if(topOf()==='full')return;finOnly=null;open('fin');return}select(photos[i]);draw()}
+function go(d){const n=photos.length;if(n<2)return;select(photos[(photos.indexOf(cur)+d+n)%n]);draw()}
 // zoom lives in a transform, so the photo never reflows; z.s = 1 is the whole photo on screen
 const z={s:1,x:0,y:0};let zT=null;const zoomed=()=>z.s>1.02;
 const fitW=()=>{const v=$('view'),t=target(geom(cur));return Math.min(v.clientWidth,v.clientHeight*t.w/t.h)};
