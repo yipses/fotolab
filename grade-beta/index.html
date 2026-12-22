@@ -42,7 +42,8 @@ h2{font-size:15px;font-weight:600;color:var(--mute);margin:28px 0 10px}
 .ph.orig .chip::after{content:" · original"}
 .fx{position:absolute;left:6px;top:6px;right:44px;display:flex;flex-wrap:wrap;gap:6px}
 .fx button{appearance:none;border:0;border-radius:999px;min-height:30px;padding:3px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:rgba(242,238,232,.92);color:#171512}
-.fx button[aria-pressed=false]{background:rgba(20,19,17,.72);color:#d8d2c8;text-decoration:line-through}
+.fx button[aria-pressed=false]{background:rgba(20,19,17,.78);color:#f2eee8}
+.fx button[aria-pressed=true]{background:#3ddc84;color:#0c1a10}
 .fx button:focus-visible{outline:3px solid #f2eee8;outline-offset:1px}
 .ph.orig .fx{display:none}
 .ph .cb{position:absolute;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,19,17,.72);color:#f2eee8;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -51,8 +52,8 @@ h2{font-size:15px;font-weight:600;color:var(--mute);margin:28px 0 10px}
 .ph .eb{position:absolute;right:52px;bottom:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,19,17,.72);color:#f2eee8;display:grid;place-items:center;cursor:pointer;padding:0}
 .grid:not(.cropping) .ph .eb{right:6px}
 .ph .eb svg{width:20px;height:20px}.ph .eb:focus-visible{outline:3px solid #f2eee8;outline-offset:1px}.ph.orig .eb{display:none}
-.fx button.warn[aria-pressed=false]{background:#f2c46b;color:#171512;text-decoration:none}
-.fx button.warn,.fx span{background:#f2c46b!important;color:#171512!important;text-decoration:none!important}
+.fx button.warn,.cmp .btn.ghost.warn{background:#f5a623;color:#171512;border-color:#f5a623}
+.fx span,.cmp .flag{background:#c5352b;color:#fff}.cmp .flag{border-radius:999px;font-size:14px;font-weight:600;padding:7px 12px}
 .fx span{border-radius:999px;min-height:30px;padding:3px 11px;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
 .fx button.busy{opacity:.7;pointer-events:none}
 dialog.cmp{border:0;padding:0;background:#0d0c0b;color:#f2eee8;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
@@ -83,6 +84,7 @@ dialog.ced::backdrop{background:rgba(0,0,0,.7)}
 .ced .row{margin-top:12px;justify-content:space-between}.ced p{margin:8px 0 0;font-size:14px;color:var(--mute)}
 .tog{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
 .tog[aria-pressed=true]{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+#fxP[aria-pressed=true],#fxB[aria-pressed=true]{background:#3ddc84;border-color:#3ddc84;color:#0c1a10}
 .tog:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .tog:disabled{opacity:.5;cursor:default}
 .tip{font-size:14px;color:var(--mute);margin:8px 0 0}
@@ -98,7 +100,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 </style></head><body>
 <main>
- <h1>Print prep <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">beta 4</span></h1>
+ <h1>Print prep <span id="ver" style="font-size:.45em;font-weight:500;opacity:.6;vertical-align:middle">beta 5</span></h1>
  <p class="lede">Get your photos ready to print. Add them, pick a print size, and download files sized for the lab. Photos that are too blurry or too small are flagged before you pay for the print.</p>
 
  <label class="drop" id="drop" for="file"><input id="file" class="hide" type="file" multiple accept="image/*,.heic,.heif"><b>Add photos</b><span>Tap to choose, or drop them here. About 10 works best, up to 30. Your photos stay on this device.</span></label>
@@ -117,7 +119,7 @@ footer a{color:inherit}
    <button class="btn ghost" id="more">Add more photos</button>
   </div>
   <p class="msg" id="fxmsg" aria-live="polite"></p>
-  <p class="tip">Yellow tags need your eye: a tilt you can straighten with a tap, or a photo that is blurry or low resolution at this size. White tags are fixes already made; tap one to turn it off. Tap a photo to check it up close, or hold it to see the original.</p>
+  <p class="tip">Red: a problem that cannot be fixed. Orange: tap to fix. Green: a fix that is on, tap to turn it off. Tap a photo to check it up close, or hold it to see the original.</p>
   <div class="grid" id="grid"></div>
 
   <div class="exp">
@@ -130,7 +132,7 @@ footer a{color:inherit}
   <p id="chint">Drag a corner to resize. Drag inside the frame to move it.</p><p id="cres"></p>
   <div class="row"><div class="row"><button class="tog" id="cturn">Turn frame</button><button class="tog" id="cctr">Center on people</button></div><button class="btn" id="cdone">Done</button></div></dialog>
  <dialog class="cmp" id="cmp" aria-label="Photo"><div class="lg"><div class="bar"><button class="btn ghost" id="cmpX">All photos</button><button class="btn ghost nav" id="cmpPrev" aria-label="Previous photo">&lsaquo;</button><span id="cmpPos"></span><button class="btn ghost nav" id="cmpNext" aria-label="Next photo">&rsaquo;</button><b id="cmpName"></b><button class="btn" id="cmpTog">Show original</button><button class="btn ghost" id="cmpZoom">Actual size</button></div>
-<div class="pc"><span class="pl">This photo</span><button class="btn ghost" id="cmpTilt" aria-pressed="false">Straighten</button><button class="btn ghost" id="cmpSh" aria-pressed="false">Sharpen</button><button class="btn ghost" id="cmpUp" aria-pressed="false">Enlarge</button><button class="btn ghost" id="cmpCrop">Crop</button><button class="btn ghost" id="cmpReset">Reset this photo</button></div>
+<div class="pc"><span class="pl">This photo</span><span class="row" id="cmpFlags"></span><button class="btn ghost" id="cmpTilt" aria-pressed="false">Straighten</button><button class="btn ghost" id="cmpSh" aria-pressed="false">Sharpen</button><button class="btn ghost" id="cmpUp" aria-pressed="false">Enlarge</button><button class="btn ghost" id="cmpCrop">Crop</button><button class="btn ghost" id="cmpReset">Reset this photo</button></div>
 <p class="note" id="cmpNote"></p><div class="view" id="cmpView"><img id="cmpImg" alt=""></div></div></dialog>
  <details class="info hide" id="info"><summary>Check what camera data your photos carry</summary><div class="scroll"><table id="itab"></table></div><p class="tip">Read on this device only. Location shows only whether it is present, never where.</p></details>
  <footer>Uses <a href="https://github.com/jdeal/jpeg-js">jpeg-js</a> (BSD), <a href="https://github.com/MikeKovarik/exifr">exifr</a>, <a href="https://stuk.github.io/jszip/">JSZip</a> (MIT) and <a href="https://github.com/catdad-experiments/libheif-js">libheif</a> (LGPL-3.0). Print checks use <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT), the <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> face finder by Shiqi Yu (MIT), and <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> by Philip Hofmann (CC BY 4.0). <a href="../">Fotolab</a></footer>
@@ -1544,15 +1546,16 @@ function faceCut(p,a){ // would the straightening crop trim skin that sits mostl
  return outSk/n>.0015&&dOut>2.5*dIn;
 }
 function fxSummary(){const ps=photos.filter(p=>p.ready),t=ps.filter(p=>p.tilt&&!p.sOn).length,parts=[];
- if(t)parts.push(`${t} look${t>1?'':'s'} tilted: tap the tag to straighten.`);if(fixPrint&&ps.length)parts.push(printSummary());say($('fxmsg'),parts.join(' '))}
+ if(t)parts.push(`${t} look${t>1?'':'s'} tilted: tap Tilted to fix.`);if(fixPrint&&ps.length)parts.push(printSummary());say($('fxmsg'),parts.join(' '))}
+const tiltT=p=>p.sOn?'Straightened':'Tilted',upT=p=>p.upOn?'Enlarged':'Enlarge',shT=p=>p.shOn?'Sharpened':'Sharpen';
 function drawGrid(){
  $('grid').innerHTML=photos.map(p=>{const k=p.ready&&dkey(p),u=p.ready&&(p.last=p.urls[k]||p.last||p.orig);
   const tags=[],pc=p.ready&&pcNow(p),B=(fx,on,t,w)=>`<button${w?' class="warn"':''} data-fx="${fx}" data-id="${p.id}" aria-pressed="${!!on}">${t}</button>`;
   if(pc&&pc.verdict==='blurry')tags.push('<span>Blurry</span>');
   if(pc&&pc.short)tags.push('<span>Low resolution</span>');
-  if(p.ready&&p.tilt){const a=Math.abs(p.tilt.a).toFixed(1)+'°';tags.push(p.sOn?B('s',1,'Straightened '+a):B('s',0,`Tilted ${a}: straighten${p.tilt.face?' (may trim a face)':''}`,1))}
-  if(pc&&pc.low)tags.push(B('u',p.upOn,'Enlarged'));
-  if(pc&&pc.verdict==='soft')tags.push(B('h',p.shOn,'Sharpened'));
+  if(p.ready&&p.tilt)tags.push(B('s',p.sOn,tiltT(p),!p.sOn));
+  if(pc&&pc.low)tags.push(B('u',p.upOn,upT(p)));
+  if(pc&&pc.verdict==='soft')tags.push(B('h',p.shOn,shT(p)));
   return `<figure class="ph${p.ready&&p.urls[k]?'':' busy'}" data-id="${p.id}">${u?`<img alt="" src="${u}">`:''}${tags.length?`<div class="fx">${tags.join('')}</div>`:''}${p.ready&&useCrop()?`<button class="cb" aria-label="Adjust crop" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>`:''}<button class="x" aria-label="Remove photo" data-id="${p.id}">×</button></figure>`}).join('');
  $('grid').querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();if(busyExport)return;const p=photos.find(x=>x.id===b.dataset.id);if(p){Object.values(p.urls).forEach(URL.revokeObjectURL)}photos=photos.filter(x=>x.id!==b.dataset.id);if(!photos.length){$('work').classList.add('hide');$('drop').classList.remove('small');say($('lmsg'),'')}delete cmpURL[p.id];for(const k of aiPx.keys())if(k.startsWith(p.id+'|'))aiPx.delete(k);drawGrid();fxSummary();updDl()});
  $('grid').querySelectorAll('.ph').forEach(f=>{const p=photos.find(x=>x.id===f.dataset.id);if(!p||!p.ready)return;const img=f.querySelector('img');
@@ -1692,13 +1695,14 @@ async function cmpRender(p,which){const pc=p.pc,after=which==='after',g=after?ge
  const u=await toURL(px,.93);const m=cmpURL[p.id]=cmpURL[p.id]||{},ks=Object.keys(m);if(ks.length>5){URL.revokeObjectURL(m[ks[0]]);delete m[ks[0]]}m[key]=u;return u}
 const cmpInfo=(p,pc)=>{if(!fixPrint)return 'Enlarge and sharpen is off, so this is a preview size.';if(!pc)return 'Checking at print size...';if(pc.err)return 'Could not check this photo.';
  const at=`${sizeName()}: ${pc.dpi} DPI${pc.low&&p.upOn?' after enlarging 2x':''}. `;
- return (pc.low&&!p.upOn?`${sizeName()}: ${Math.round(pc.long/pc.N*DPI)} DPI without enlarging. `:at)+(pc.short?'Low resolution: even enlarged, this photo is too small for a crisp print at this size. ':'')+(pc.verdict==='sharp'?'Sharp, so left as is.':pc.verdict==='soft'?`Slightly soft${p.shOn?', so lightly sharpened':''}.`:'Too blurry to fix. Sharpening would only make it look harsh.')};
+ return (pc.low&&!p.upOn?`${sizeName()}: ${Math.round(pc.long/pc.N*DPI)} DPI without enlarging. `:at)+(pc.short?'Low resolution: even enlarged, this photo is too small for a crisp print at this size. ':'')+(pc.verdict==='sharp'?'Sharp, so left as is.':pc.verdict==='soft'?`Slightly soft${p.shOn?', so lightly sharpened':''}.`:'Too blurry to fix. Sharpening would only make it look harsh.')+(p.tilt&&p.tilt.face?' Straightening may trim a face near the edge.':'')};
 let cmpTok=0,cmpSig='';
 async function cmpDraw(){const p=cmpP;if(!p)return;const tok=++cmpTok;const pc=pcNow(p),after=cmpShow==='after',L=photos.filter(x=>x.ready),ix=L.indexOf(p);
  $('cmpPos').textContent=`${ix+1} of ${L.length}`;$('cmpPrev').disabled=ix<=0;$('cmpNext').disabled=ix>=L.length-1;
  $('cmpName').textContent=`${p.name}: ${after?'Print version':'Original'}`;$('cmpTog').textContent=after?'Show original':'Show edited';
  const canSh=pc&&pc.verdict==='soft',canUp=pc&&pc.low;
- $('cmpTilt').classList.toggle('hide',!p.tilt);$('cmpTilt').setAttribute('aria-pressed',!!p.sOn);if(p.tilt)$('cmpTilt').textContent=`${p.sOn?'Straightened':'Straighten'} ${Math.abs(p.tilt.a).toFixed(1)}°`;
+ $('cmpFlags').innerHTML=(pc&&pc.verdict==='blurry'?'<span class="flag">Blurry</span> ':'')+(pc&&pc.short?'<span class="flag">Low resolution</span>':'');
+ $('cmpTilt').classList.toggle('hide',!p.tilt);$('cmpTilt').classList.toggle('warn',!p.sOn);$('cmpTilt').setAttribute('aria-pressed',!!p.sOn);$('cmpTilt').textContent=tiltT(p);$('cmpSh').textContent=shT(p);$('cmpUp').textContent=upT(p);
  $('cmpSh').classList.toggle('hide',!canSh);$('cmpSh').setAttribute('aria-pressed',!!p.shOn);
  $('cmpUp').classList.toggle('hide',!canUp);$('cmpUp').setAttribute('aria-pressed',!!p.upOn);
  $('cmpCrop').classList.toggle('hide',!useCrop());$('cmpReset').classList.toggle('hide',!(p.sOn||p.shOn===false||p.upOn===false));
