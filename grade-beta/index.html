@@ -57,7 +57,7 @@ b{font-weight:800}
 .go{height:48px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap;padding:0 14px;flex:none}
 .go em{font-style:normal;font-size:13px;line-height:21px;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}.go small{font-size:13px;font-weight:600;color:var(--mute)}
 .bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px max(8px,env(safe-area-inset-bottom));position:relative}.bar .go{flex:1;padding:0 6px}
-.topg,.wide{display:none}.rg{display:contents}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
+.topg,.wide{display:none}.rg{display:contents}.new{align-self:center;min-height:44px;margin-top:4px;padding:0 16px;font-size:14px;font-weight:700;color:var(--mute);flex:none}.newq{display:flex;align-items:center;gap:8px;margin-top:10px;flex:none}.newq b{flex:1;font-size:14px;line-height:19px}.newq .btn{height:44px;font-size:14px;padding:0 14px;flex:none}.newq.hide,.new.hide{display:none}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
 .dr{display:flex;gap:10px;align-items:center}
 .btn{height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 20px;gap:8px;white-space:nowrap;flex:none}
 .btn.s{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -124,7 +124,7 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 16</span></h1>
+ <h1>Print prep<span id="ver">beta 17</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -137,29 +137,29 @@ b{font-weight:800}
    <button class="ib ponly" id="prev" aria-label="Previous photo" data-i="l"></button><span class="cnt ponly" id="pos" aria-live="polite"></span><button class="ib ponly" id="next" aria-label="Next photo" data-i="r"></button>
    <span class="cnt gonly" id="gcnt" style="padding-left:10px;font-size:19px"></span><span class="sp gonly"></span><span class="sp ponly" id="psp"></span>
    <span class="rg"><span class="stat" id="stat" aria-live="polite"></span><button class="chk hide" id="chk"></button>
-   <span class="topr"><button class="ib ponly" id="gridBtn" aria-label="See all photos" data-i="grid"></button><button class="go topg proj">Project<em class="szT"></em></button><button class="go topg expo"><span class="exN"></span></button></span></span><button class="ib gonly" id="gridX" aria-label="Close grid" data-i="x"></button>
+   <span class="topr"><button class="ib ponly" id="gridBtn" aria-label="See all photos" data-i="grid"></button><button class="go topg proj">Settings<em class="szT"></em></button><button class="go topg expo"><span class="exN"></span></button></span></span><button class="ib gonly" id="gridX" aria-label="Close grid" data-i="x"></button>
   </div>
   <div class="stage"><button class="nav" id="prev2" aria-label="Previous photo" data-i="l"></button><div class="view" id="view" tabindex="0" role="button" aria-label="Photo. Tap for full size, hold to see the original"><img id="img" alt=""></div><button class="nav" id="next2" aria-label="Next photo" data-i="r"></button><span class="schip hide" id="schip" aria-live="polite"></span></div>
   <div class="this"><span class="lbl">This photo</span><div class="fxw"><div id="rl"></div><div class="fx" id="fx" role="group" aria-label="Fixes on this photo"></div></div><button class="tb wide" data-act="save" data-i="save,18">Export this photo</button><button class="tb wide" data-act="remove" data-i="bin,18">Remove</button><button class="tb" id="moreBtn2" aria-label="More for this photo" aria-expanded="false" data-i="more"></button></div>
   <div class="gridv" id="grid"></div>
   <div class="menu hide" id="menu"><p><b id="mN"></b><span id="mI"></span></p><button id="mO" data-i="orig">Show original</button><button data-act="save" data-i="save">Export this photo</button><button data-act="reset" data-i="undo">Reset this photo</button><button data-act="remove" data-i="bin">Remove photo</button></div>
-  <div class="bar"><button class="ib ponly" id="moreBtn" aria-label="More for this photo" aria-expanded="false" data-i="more"></button><button class="go proj">Project<em class="szT"></em></button><button class="go expo"><span class="exN"></span></button></div>
+  <div class="bar"><button class="ib ponly" id="moreBtn" aria-label="More for this photo" aria-expanded="false" data-i="more"></button><button class="go proj">Settings<em class="szT"></em></button><button class="go expo"><span class="exN"></span></button></div>
  </div>
- <aside class="set" id="set" aria-label="Settings for all photos"><div class="sh"><div><h2>Project</h2><p id="notOne"></p></div><button class="btn" id="setX">Done</button></div>
+ <aside class="set" id="set" aria-label="Settings for all photos"><div class="sh"><div><h2>Settings</h2><p id="notOne"></p></div><button class="btn" id="setX">Done</button></div>
   <div class="seg" role="group" aria-label="Print size"><button data-c="off">No crop</button><button data-c="4x6">4x6</button><button data-c="5x7">5x7</button><button data-c="8x10">8x10</button><button id="szMore" aria-expanded="false" aria-controls="crop2">More</button></div>
   <div class="seg hide" id="crop2" role="group" aria-label="More print sizes"><button data-c="8x12">8x12</button><button data-c="11x14">11x14</button><button data-c="12x18">12x18</button><button data-c="sq">Square</button></div>
   <button class="tg" role="switch" data-g="up"><i data-i="big"></i><span><b>Enlarge</b><small id="nUp"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="sh"><i data-i="sharp"></i><span><b>Sharpen</b><small id="nSh"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="br"><i data-i="sun"></i><span><b>Brighten</b><small id="nBr"></small></span><i class="sw"></i></button>
   <div class="keep hide" id="keep"><span id="keepT"></span><button class="u" id="keepB">Show</button></div>
-  <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button></aside>
+  <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button><button class="new" id="newB">Start new photos</button><div class="newq hide" id="newQ" role="group" aria-labelledby="newT"><b id="newT"></b><button class="btn s" id="newNo">Cancel</button><button class="btn" id="svNew">Start new</button></div></aside>
 </div>
 <div class="pg hide" id="crop"><div class="top"><span class="cnt" id="cttl" style="padding-left:10px"></span><span class="sp"></span><button class="btn" id="cdone" style="background:#fff;color:var(--ink);height:44px;font-size:15px">Done</button></div><div class="cw"><div class="cbox" id="cbox"><img id="cimg" alt=""><div class="cframe" id="cframe"><i data-k="nw"></i><i data-k="ne"></i><i data-k="sw"></i><i data-k="se"></i></div></div></div>
  <div class="cb2"><p>Drag a corner to resize. Drag inside to move. <br><span id="cres"></span></p><div class="dr"><button class="tb" id="cturn">Turn frame</button><button class="tb" id="cctr">Center on people</button><button class="tb" id="creset">Reset</button></div></div></div>
 <div class="pg hide" id="fin"><div class="top"><button class="ib" data-back data-i="l" aria-label="Back to photos"></button><b>Photos</b></div><div class="pb"><h2>Ready to export</h2><p class="m" id="finS"></p><div class="cardx" id="finL"></div><span class="sp"></span>
  <p class="m" id="emsg" style="text-align:center;margin-bottom:12px;font-size:14px" aria-live="polite"></p><div class="prog hide" id="eprog"><i id="ebar"></i></div><button class="btn" id="dl"></button><button class="btn s hide" id="cancel">Stop</button></div></div>
 <div class="pg hide" id="saved"><div class="top"><button class="ib" data-back data-i="l" aria-label="Back to photos"></button><b>Photos</b></div><div class="pb" style="text-align:center"><span class="sp"></span><span class="ok" style="width:84px;height:84px;margin:0 auto 20px" data-i="ck,44"></span><h2 id="svT"></h2><p class="m" id="svP" style="font-size:16px;margin:8px 20px 0" aria-live="polite"></p><span class="sp"></span>
- <button class="btn" id="svShare">Save to Photos</button><button class="btn" id="svNew">Start new photos</button><button class="btn s" id="svSize">Export in another size</button><button class="btn s" id="svFile"></button></div></div>
+ <button class="btn" id="svShare">Save to Photos</button><button class="btn s" id="svFile">Download instead</button><button class="btn" id="svDone">Done</button></div></div>
 <div class="toast hide" id="toast" role="status"><span id="toastT"></span><button class="u" id="toastB">Undo</button></div>
 <script id="engine">
 // Grading engine: pure functions, no DOM. Works on Uint8 RGBA (or RGB with stride) arrays.
@@ -1662,7 +1662,7 @@ function route(){const s=stack(),t=s.at(-1),was=lastTop;lastTop=t;
  for(const k of ['crop','fin','saved'])$(k).classList.toggle('hide',t!==k);$('app').inert=['crop','fin','saved'].includes(t);
  const a=$('app'),grid=s.includes('grid');a.dataset.base=grid?'grid':'photo';a.toggleAttribute('data-set',t==='set');a.toggleAttribute('data-full',t==='full');if((t==='full')!==(was==='full')){z.s=1;putZ();if(hint){clearTimeout(hintT);hint=''}}if(!grid)markChanged=false;
  $('menu').classList.add('hide');$('resume').classList.toggle('hide',!photos.length);$('resume').textContent=`Back to your ${plural(photos.length)}`;
- if(was==='crop'&&t!=='crop')refresh();else if(s.length)draw();
+ if(t!=='set')askNew(false);if(was==='crop'&&t!=='crop')refresh();else if(s.length)draw();
  if(t==='grid'&&was!=='grid'){const c=$('grid').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
  if(t==='fin')drawFin()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>backTo('photo'));
@@ -1810,12 +1810,12 @@ const isFull=()=>topOf()==='full',wideUi=matchMedia('(min-width:900px),(min-widt
 // each hint shows once, for a few seconds, on the photo
 let hint='',hintT=null;const seenTips=new Set();
 function tips(){if(hint||showOrig||!cur||!cur.ready)return;const t=topOf(),touch=matchMedia('(pointer:coarse)').matches,k=t==='full'?'full':t!=='photo'?'':!seenTips.has('tap')?'tap':!seenTips.has('size')&&useCrop()?'size':'';if(!k||seenTips.has(k))return;
- hint=k==='full'?touch?'Pinch to zoom. Tap to go back.':'Scroll to zoom. Click to go back.':k==='tap'?`${touch?'Tap':'Click'} for full size. Hold for original.`:`Cropped for ${cropMode==='sq'?'square':cropMode}. Change it in Project.`;
+ hint=k==='full'?touch?'Pinch to zoom. Tap to go back.':'Scroll to zoom. Click to go back.':k==='tap'?`${touch?'Tap':'Click'} for full size. Hold for original.`:`Cropped for ${cropMode==='sq'?'square':cropMode}. Change it in Settings.`;
  seenTips.add(k);snap();if(chipBase(cur)===hint)chip(hint);hintT=setTimeout(endTip,4500)}
 function endTip(){clearTimeout(hintT);if(!hint)return;hint='';if(cur&&cur.ready)chip(chipBase(cur));setTimeout(tips,400)}
 
 // ---------- settings for all photos ----------
-document.querySelectorAll('.proj').forEach(b=>b.onclick=()=>{seenTips.add('size');snap();if(topOf()==='set')history.back();else open('set')});$('setX').onclick=()=>history.back();
+document.querySelectorAll('.proj').forEach(b=>b.onclick=()=>{seenTips.add('size');snap();endTip();if(topOf()==='set')history.back();else open('set')});$('setX').onclick=()=>history.back();
 $('keepB').onclick=()=>{markChanged=true;if(stack().includes('grid')){history.back()}else backTo('photo',()=>{markChanged=true;open('grid')})};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(busyExport||cropMode===b.dataset.c)return;cropMode=b.dataset.c;if(useCrop())for(const p of photos)if(cropMine(p)){p.recrop=cropMode;p.seen.delete('crop'+cropMode)}showOrig=false;reset0();snap();refresh()});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(busyExport)return;const k=b.dataset.g;if(k==='up')fixUp=!fixUp;else if(k==='sh')fixSh=!fixSh;else fixLift=!fixLift;snap();refresh()});
@@ -1855,15 +1855,19 @@ $('dl').onclick=async()=>{const list=finList().filter(p=>!p.out);if(!list.length
   window.__lastExport={name,data,count:files.length,fails};lastSave={name,data,files:files.map(f=>new File([f.data],f.name,{type:'image/jpeg'}))};
   const can=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:lastSave.files})}catch(e){return false}})()),share=can&&(isIOS||/Android/i.test(navigator.userAgent));
   const miss=fails.length?` Could not prepare: ${fails.join(', ')}.`:'',order=useCrop()?` Order ${files.length>1?'them':'it'} as ${cropMode==='sq'?'square':cropMode} so the lab does not crop ${files.length>1?'them':'it'} again.`:'';
-  $('svShare').classList.toggle('hide',!share);$('svFile').textContent=share?(files.length>1?'Download zip instead':'Download instead'):'Export again';
+  $('svShare').classList.remove('s');$('svShare').classList.toggle('hide',!share);$('svFile').classList.toggle('hide',!share);$('svFile').textContent=files.length>1?'Download zip instead':'Download instead';$('svDone').classList.toggle('s',share);
   $('svT').textContent=`${plural(files.length)} ${share?'ready':'exported'}`;$('svP').textContent=(share?`One more tap to put ${files.length>1?'them':'it'} in your Photos app.`:'Check your downloads.')+order+miss;
   if(!share)saveFile();history.replaceState({s:[...stack().slice(0,-1),'saved']},'');route()
  }catch(e){console.warn(e);end='Could not finish: '+(e&&e.message||e)+'. Try again.'}
  finally{busyExport=false;$('dl').classList.remove('hide');$('cancel').classList.add('hide');$('eprog').classList.add('hide');emsg(end,!!end);if(topOf()==='fin')drawFin()}};
-$('svFile').onclick=saveFile;
-$('svShare').onclick=async()=>{if(!lastSave)return;try{await navigator.share({files:lastSave.files});$('svP').textContent='Shared. If you chose Save Images, they are in Photos now.'}catch(e){if(e&&e.name!=='AbortError')$('svP').textContent='Could not open sharing here. Use the download button instead.'}};
-$('svSize').onclick=()=>backTo('photo',()=>open('set'));
-$('svNew').onclick=()=>{const old=photos,n=stack().length;photos=[];cur=null;lastSave=null;finOnly=null;reset1();for(const p of old){Object.values(p.urls).forEach(URL.revokeObjectURL);URL.revokeObjectURL(p.orig)}for(const m of Object.values(renders))Object.values(m).forEach(URL.revokeObjectURL);renders={};aiPx.clear();history.go(-n);route()};
+const handed=()=>{$('svShare').classList.add('s');$('svDone').classList.remove('s')};
+$('svFile').onclick=()=>{saveFile();handed()};
+$('svShare').onclick=async()=>{if(!lastSave)return;try{await navigator.share({files:lastSave.files});handed();$('svT').textContent=$('svT').textContent.replace('ready','exported');$('svP').textContent='Shared. If you chose Save Images, they are in Photos now.'}catch(e){if(e&&e.name!=='AbortError')$('svP').textContent='Could not open sharing here. Use the download button instead.'}};
+$('svDone').onclick=()=>backTo('photo');
+// starting over throws away every edit, so it lives in Settings and asks first
+const askNew=v=>{$('newQ').classList.toggle('hide',!v);$('newB').classList.toggle('hide',v);if(v){$('newT').textContent=photos.length===1?'Clear this photo?':`Clear all ${photos.length} photos?`;$('newQ').scrollIntoView({block:'nearest'});$('newNo').focus()}};
+$('newB').onclick=()=>{if(!busyExport)askNew(true)};$('newNo').onclick=()=>{askNew(false);$('newB').focus()};
+$('svNew').onclick=()=>{askNew(false);const old=photos,n=stack().length;photos=[];cur=null;lastSave=null;finOnly=null;reset1();for(const p of old){Object.values(p.urls).forEach(URL.revokeObjectURL);URL.revokeObjectURL(p.orig)}for(const m of Object.values(renders))Object.values(m).forEach(URL.revokeObjectURL);renders={};aiPx.clear();history.go(-n);route()};
 
 // ---------- keep choices across reloads ----------
 const SAVEKEY='fotolab.print.v2';
