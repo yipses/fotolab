@@ -57,7 +57,7 @@ b{font-weight:800}
 .go{height:48px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap;padding:0 14px;flex:none}
 .go em{font-style:normal;font-size:13px;line-height:21px;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}.go small{font-size:13px;font-weight:600;color:var(--mute)}
 .bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px max(8px,env(safe-area-inset-bottom));position:relative}.bar .go{flex:1;padding:0 6px}
-.topg,.wide{display:none}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
+.topg,.wide{display:none}.rg{display:contents}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
 .dr{display:flex;gap:10px;align-items:center}
 .btn{height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 20px;gap:8px;white-space:nowrap;flex:none}
 .btn.s{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -87,7 +87,7 @@ b{font-weight:800}
  .fx{gap:8px}.fx .f{flex:0 1 auto;min-width:56px;font-size:12px;letter-spacing:-.01em}.fx .f i{margin-bottom:4px}.menu{left:10px;bottom:calc(var(--bh) + 4px)}.nav{display:none}}
 @media(max-width:380px){.fx{gap:7px}.fx .f{min-width:50px;font-size:11.5px;letter-spacing:-.02em}}
 @media(max-width:350px){.fx{gap:5px}.f i{width:44px;height:44px}.bar .go{flex-direction:column;gap:0;font-size:14px;line-height:18px}.go em{line-height:17px}.fx .f{font-size:11px;letter-spacing:-.03em}.tb{padding:0 5px}.cb2 .tb{padding:0 10px}.cb2 .dr{gap:6px}}
-@media(min-width:900px),(min-width:640px) and (max-height:500px){#psp,#app[data-base=grid] #gridBtn{display:none}.top{height:64px;padding:0 14px;gap:6px}.who{display:block;flex:1 1 0;min-width:0;font-size:13px;color:var(--dm);overflow:hidden}.who b{color:#fff;font-size:15px}.who *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.top .ponly.ib:not(#gridBtn){display:none}.topr{flex:1 0 auto;display:flex;justify-content:flex-end;align-items:center;gap:8px}#gridX{margin-left:8px}.topg{display:flex}.bar{display:none}
+@media(min-width:900px),(min-width:640px) and (max-height:500px){#psp,#app[data-base=grid] #gridBtn{display:none}.top{height:64px;padding:0 14px;gap:6px}.who{display:block;flex:1 1 0;min-width:0;font-size:13px;color:var(--dm);overflow:hidden}.who b{color:#fff;font-size:15px}.who *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.top .ponly.ib:not(#gridBtn){display:none}.rg{flex:1 1 0;min-width:max-content;display:flex;align-items:center;gap:6px}.topr{flex:1 0 auto;display:flex;justify-content:flex-end;align-items:center;gap:8px}#gridX{margin-left:8px}.topg{display:flex}.bar{display:none}
  .stage{padding:0 20px}.nav{display:grid}.this{padding:10px 20px 14px;display:flex;align-items:center;gap:6px}.lbl{margin-right:6px}.fxw{display:flex;align-items:center;gap:8px}.rl{flex:none}.fxw,.fx{min-width:0}.fx{justify-content:flex-start;gap:6px;min-height:46px;align-items:center;flex-wrap:wrap;overflow:visible}.menu{right:14px;bottom:70px}
  .fx .f{width:auto;height:44px;border-radius:22px;display:flex;align-items:center;gap:4px;padding:0 13px 0 5px;font-size:14px;font-weight:700;color:var(--ink);flex:none}.f i{width:32px;height:32px;margin:0;background:none!important;box-shadow:none!important;color:inherit}
  .f.on{background:#1f241f;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.f.or{background:var(--o)}.f.wh{background:#fff}.f.off{background:#24221f;color:#9d958a}.off i::after{width:26px}
@@ -124,7 +124,7 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 10</span></h1>
+ <h1>Print prep<span id="ver">beta 11</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b><span>About 10 works best, up to 30. Your photos stay on this device.</span></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
@@ -136,14 +136,14 @@ b{font-weight:800}
    <div class="who ponly"><b id="whoN"></b><span id="whoI"></span></div>
    <button class="ib ponly" id="prev" aria-label="Previous photo" data-i="l"></button><span class="cnt ponly" id="pos" aria-live="polite"></span><button class="ib ponly" id="next" aria-label="Next photo" data-i="r"></button>
    <span class="cnt gonly" id="gcnt" style="padding-left:10px;font-size:19px"></span><span class="sp gonly"></span><span class="sp ponly" id="psp"></span>
-   <span class="stat" id="stat" aria-live="polite"></span><button class="chk hide" id="chk"></button>
-   <span class="topr"><button class="ib ponly" id="gridBtn" aria-label="See all photos" data-i="grid"></button><button class="go topg proj">Project<em class="szT"></em></button><button class="go topg expo">Export<small class="exN"></small></button></span><button class="ib gonly" id="gridX" aria-label="Close grid" data-i="x"></button>
+   <span class="rg"><span class="stat" id="stat" aria-live="polite"></span><button class="chk hide" id="chk"></button>
+   <span class="topr"><button class="ib ponly" id="gridBtn" aria-label="See all photos" data-i="grid"></button><button class="go topg proj">Project<em class="szT"></em></button><button class="go topg expo"><span class="exN"></span></button></span></span><button class="ib gonly" id="gridX" aria-label="Close grid" data-i="x"></button>
   </div>
   <div class="stage"><button class="nav" id="prev2" aria-label="Previous photo" data-i="l"></button><div class="view" id="view" tabindex="0" role="button" aria-label="Photo. Tap for full size, hold to see the original"><img id="img" alt=""></div><button class="nav" id="next2" aria-label="Next photo" data-i="r"></button><span class="schip hide" id="schip" aria-live="polite"></span></div>
   <div class="this"><span class="lbl">This photo</span><div class="fxw"><div id="rl"></div><div class="fx" id="fx" role="group" aria-label="Fixes on this photo"></div></div><button class="tb wide" data-act="reset" data-i="undo,18">Reset</button><button class="tb wide" data-act="save" data-i="save,18">Export this photo</button><button class="tb wide" data-act="remove" data-i="bin,18">Remove</button><button class="tb" id="moreBtn2" aria-label="More for this photo" aria-expanded="false" data-i="more"></button></div>
   <div class="gridv" id="grid"></div>
   <div class="menu hide" id="menu"><p><b id="mN"></b><span id="mI"></span></p><button id="mO" data-i="orig">Show original</button><button data-act="save" data-i="save">Export this photo</button><button data-act="reset" data-i="undo">Reset this photo</button><button data-act="remove" data-i="bin">Remove photo</button></div>
-  <div class="bar"><button class="ib ponly" id="moreBtn" aria-label="More for this photo" aria-expanded="false" data-i="more"></button><button class="go proj">Project<em class="szT"></em></button><button class="go expo">Export<small class="exN"></small></button></div>
+  <div class="bar"><button class="ib ponly" id="moreBtn" aria-label="More for this photo" aria-expanded="false" data-i="more"></button><button class="go proj">Project<em class="szT"></em></button><button class="go expo"><span class="exN"></span></button></div>
  </div>
  <aside class="set" id="set" aria-label="Settings for all photos"><div class="sh"><div><h2>Project</h2><p id="notOne"></p></div><button class="btn" id="setX">Done</button></div>
   <div class="seg" role="group" aria-label="Print size"><button data-c="off">No crop</button><button data-c="4x6">4x6</button><button data-c="5x7">5x7</button><button data-c="8x10">8x10</button><button id="szMore" aria-expanded="false" aria-controls="crop2">More</button></div>
@@ -1721,7 +1721,7 @@ function ui(){if(!photos.length||!cur)return;const p=cur,ix=photos.indexOf(p),pc
  document.querySelectorAll('[data-act=reset]').forEach(x=>x.disabled=!(p.sOn||changed(p)));document.querySelectorAll('[data-act=save]').forEach(x=>x.disabled=!p.ready);
  $('mO').lastChild.textContent=showOrig?'Hide original':'Show original';$('mO').disabled=!p.ready;
  // all photos
- const sz=cropMode==='off'?'No crop':cropMode==='sq'?'Square':cropMode;document.querySelectorAll('.szT').forEach(e=>e.textContent=sz);document.querySelectorAll('.exN').forEach(e=>e.textContent=n===1?'1 photo':`All ${n}`);
+ const sz=cropMode==='off'?'No crop':cropMode==='sq'?'Square':cropMode;document.querySelectorAll('.szT').forEach(e=>e.textContent=sz);document.querySelectorAll('.exN').forEach(e=>e.textContent=n===1?'Export':'Export all');
  $('notOne').textContent=n===1?'Changes this photo':n===2?'Changes both photos':`Changes all ${n} photos`;document.querySelectorAll('.expo').forEach(b=>b.disabled=!photos.some(q=>q.ready));
  document.querySelectorAll('[data-c]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===cropMode));
  const cnt=f=>c||adding?'':`Used on ${photos.filter(q=>{const z=pcNow(q);return z&&f(q,z)}).length}`;
