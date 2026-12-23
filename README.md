@@ -1,4 +1,4 @@
-# Print Prep
+# PrintLab
 
 Get vacation photos ready to print: https://yipses.github.io/printlab/
 
