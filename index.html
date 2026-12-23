@@ -1355,10 +1355,11 @@ function getImageDataFromImage(idOrElement){
 </script>
 <script>
 {
-const DPI=300,PREV=1100,THUMB=360,MAX=30;
+const DPI=300,PREV=1100,THUMB=360;
 const $=id=>document.getElementById(id);
 let photos=[],fixUp=true,fixSh=true,fixLift=true,cropMode='4x6',stopFlag=false,busyExport=false,renderToken=0,lastSave=null;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const MANY=isIOS||/Android/i.test(navigator.userAgent)?30:100; // no hard limit: past this a set may be slow or run out of memory, so say so once
 const CANVAS_MAX=isIOS?16000000:120000000;
 const isHeic=f=>/hei[cf]/i.test(f.type)||/\.(heic|heif)$/i.test(f.name);
 const tick=()=>new Promise(r=>setTimeout(r,0));
@@ -1674,12 +1675,12 @@ $('resume').onclick=()=>open('photo');
 // ---------- adding photos ----------
 let adding=null;
 async function addFiles(list){
- const all=[...list].filter(f=>f.type.startsWith('image/')||isHeic(f)),files=all.slice(0,MAX-photos.length),over=all.length-files.length;
- if(!files.length){if(list.length){const m=photos.length>=MAX?`You already have ${MAX} photos, the most you can do at once.`:'Those files are not photos.';$('lmsg').textContent=m;if(stack().length)toast(m)}return}
+ const files=[...list].filter(f=>f.type.startsWith('image/')||isHeic(f)),had=photos.length;
+ if(!files.length){if(list.length){const m='Those files are not photos.';$('lmsg').textContent=m;if(stack().length)toast(m)}return}
  $('lmsg').textContent='';exifLib().catch(()=>{});const first=!photos.length;
  const slots=files.map(f=>({file:f,name:f.name,id:Math.random().toString(36).slice(2),ready:false,urls:{},seen:new Set()}));photos.push(...slots);
  if(!cur)cur=slots[0];
- if(!stack().length)open('photo');if(over)toast(`${MAX} photos is the most at once, so the last ${over===1?'one was':over+' were'} not added.`);else if(!first)toast(`${plural(slots.length)} added`);
+ if(!stack().length)open('photo');if(had<=MANY&&photos.length>MANY)toast(`${photos.length} photos is a big set and may be slow on this device. Exporting in smaller batches is safer.`);else if(!first)toast(`${plural(slots.length)} added`);
  const st=adding||(adding={n:0,done:0});st.n+=slots.length;const bad=[];let next=0;ui();
  async function one(){while(next<slots.length){const p=slots[next++];
   try{const bm=await bitmapOf(p.file);p.W=bm.width;p.H=bm.height;p.prev=scaled(bm,PREV);bm.close&&bm.close();
@@ -1736,7 +1737,7 @@ function ui(){if(!photos.length||!cur)return;const p=cur,ix=photos.indexOf(p),pc
 function thumb(p){return p.ready?p.last=p.urls[dkey(p)]||p.last||p.orig:''}
 function drawGrid(){$('gcnt').textContent=plural(photos.length);
  htm($('grid'),photos.map((p,i)=>{const pc=pcNow(p),t=[];if(p.out)t.push('<span class="tag w">Left out</span>');if(markChanged&&changed(p))t.push('<span class="tag w">Changed</span>');if(pc&&pc.verdict==='blurry')t.push('<span class="tag r">Blurry</span>');if(pc&&pc.short)t.push('<span class="tag r">Low res</span>');if(p.ready&&p.tilt&&!p.sOn)t.push('<span class="tag">Tilted</span>');
-  return `<button class="t${p===cur?' cur':''}${p.out?' out':''}" data-id="${p.id}" aria-label="Photo ${i+1}">${p.ready?`<img alt="" src="${thumb(p)}">`:''}<span class="tags">${t.join('')}</span><em>${i+1}</em></button>`}).join('')+(photos.length<MAX?`<button class="t add" data-id="+">${I('plus')}Add photos</button>`:''))}
+  return `<button class="t${p===cur?' cur':''}${p.out?' out':''}" data-id="${p.id}" aria-label="Photo ${i+1}">${p.ready?`<img alt="" src="${thumb(p)}">`:''}<span class="tags">${t.join('')}</span><em>${i+1}</em></button>`}).join('')+`<button class="t add" data-id="+">${I('plus')}Add photos</button>`)}
 $('grid').onclick=e=>{const b=e.target.closest('.t');if(!b)return;if(b.dataset.id==='+')return $('file').click();const p=photos.find(x=>x.id===b.dataset.id);if(p){select(p);backTo('photo')}};
 
 // ---------- the large photo ----------
