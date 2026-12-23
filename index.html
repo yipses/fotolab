@@ -68,6 +68,7 @@ b{font-weight:800}
 .seg button{flex:1;font-weight:700;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg button:focus-visible{outline-offset:-4px}
 .tg{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line);width:100%;text-align:left;flex:none}
 .tg span{flex:1;display:flex;align-items:baseline;gap:8px}.tg small{font-size:13px;color:var(--mute);font-weight:600}
+.bo{border-bottom:0;padding:8px 0 4px}.bo .seg{flex:none;margin:0;height:44px}.bo .seg button{min-width:52px}.bn{font-size:13px;line-height:18px;color:var(--mute);font-weight:600;margin:0 0 6px}
 .sw{width:52px;height:32px;border-radius:16px;background:#bdb6aa;position:relative;flex:none;transition:background .15s}.sw::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;left:3px;top:3px;box-shadow:0 1px 3px #0005;transition:left .15s}
 [aria-checked=true] .sw{background:var(--g)}[aria-checked=true] .sw::after{left:23px}
 .keep{font-size:13.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.keep .u{color:var(--ink)}
@@ -155,6 +156,8 @@ b{font-weight:800}
   <button class="tg" role="switch" data-g="up"><i data-i="big"></i><span><b>Enlarge</b><small id="nUp"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="sh"><i data-i="sharp"></i><span><b>Sharpen</b><small id="nSh"></small></span><i class="sw"></i></button>
   <button class="tg" role="switch" data-g="br"><i data-i="sun"></i><span><b>Brighten</b><small id="nBr"></small></span><i class="sw"></i></button>
+  <div class="tg bo"><i data-i="drop"></i><span><b id="boL">Print boost</b></span><div class="seg" role="group" aria-labelledby="boL"><button data-b="off">Off</button><button data-b="low">Low</button><button data-b="high">High</button></div></div>
+  <p class="bn">Stronger color for paper, added when you export.</p>
   <div class="keep hide" id="keep"><span id="keepT"></span><button class="u" id="keepB">Show</button></div>
   <button class="btn s add" id="setAdd" data-i="plus,20">Add more photos</button><button class="btn s" id="newB">Start new photos</button></aside>
 </div>
@@ -536,6 +539,25 @@ function cutBox(src, w, b) { const out = new Uint8ClampedArray(b.w * b.h * 4); f
 <script id="sharp">
 // small fixed midtone lift for print; black and white stay put
 const LIFT=new Uint8ClampedArray(256).map((_,i)=>{const v=i/255;return Math.round(255*(v+.2*v*(1-v)))});
+// Print boost: paper shows less color than a screen, so exports get a little more. Low and High were both picked from real test prints.
+// Dull colors get more than vivid ones, skin gets less, and nothing is pushed past what sRGB can hold.
+const BOOST={},BAMT={low:.18,high:.35},BN=33;
+function boostTable(S){const sm=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},T=new Float32Array(BN*BN*BN*3),lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,enc=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;
+ const rgb=(L,a,b)=>{const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;return [4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]};
+ const fits=c=>Math.min(...c)>=-.0005&&Math.max(...c)<=1.0005;
+ for(let i=0,o=0;i<BN;i++)for(let j=0;j<BN;j++)for(let k=0;k<BN;k++,o+=3){const R=lin(i/(BN-1)),G=lin(j/(BN-1)),B=lin(k/(BN-1));
+  const l=Math.cbrt(.4122214708*R+.5363325363*G+.0514459929*B),m=Math.cbrt(.2119034982*R+.6806995451*G+.1073969566*B),s=Math.cbrt(.0883024619*R+.2817188376*G+.6299787005*B);
+  const L=.2104542553*l+.793617785*m-.0040720468*s,a=1.9779984951*l-2.428592205*m+.4505937099*s,b=.0259040371*l+.7827717662*m-.808675766*s,C=Math.hypot(a,b),H=(Math.atan2(b,a)*180/Math.PI+360)%360;
+  const skin=sm(H,25,38)*(1-sm(H,72,88))*sm(C,.02,.05)*(1-sm(C,.15,.19))*sm(L,.35,.5);
+  let g=1+S*(1-.55*sm(C,.10,.26))*(1-.6*skin)*sm(C,.004,.03),c=rgb(L,a*g,b*g);
+  if(!fits(c)){let lo=1,hi=g;for(let n=0;n<8;n++){const q=(lo+hi)/2;if(fits(rgb(L,a*q,b*q)))lo=q;else hi=q}c=rgb(L,a*lo,b*lo)}
+  for(let n=0;n<3;n++)T[o+n]=255*enc(Math.min(1,Math.max(0,c[n])))}
+ return T}
+function printBoost(d,k){if(!BAMT[k])return;const T=BOOST[k]||(BOOST[k]=boostTable(BAMT[k])),I=new Uint16Array(256),F=new Float32Array(256),sr=BN*BN*3,sg=BN*3,sb=3;for(let v=0;v<256;v++){const x=v*(BN-1)/255;I[v]=Math.min(BN-2,x|0);F[v]=x-I[v]}
+ for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r===g&&g===b)continue;const x=F[r],y=F[g],z=F[b],o=I[r]*sr+I[g]*sg+I[b]*sb;let p,q,A,B,C;
+  if(x>=y){if(y>=z){p=sr;q=sr+sg;A=x;B=y;C=z}else if(x>=z){p=sr;q=sr+sb;A=x;B=z;C=y}else{p=sb;q=sb+sr;A=z;B=x;C=y}}
+  else if(x>=z){p=sg;q=sg+sr;A=y;B=x;C=z}else if(y>=z){p=sg;q=sg+sb;A=y;B=z;C=x}else{p=sb;q=sb+sg;A=z;B=y;C=x}
+  const e=sr+sg+sb,w0=1-A,w1=A-B,w2=B-C;for(let n=0;n<3;n++)d[i+n]=T[o+n]*w0+T[o+p+n]*w1+T[o+q+n]*w2+T[o+e+n]*C+(d instanceof Uint8ClampedArray?0:.5)}}
 function printLift(d){for(let i=0;i<d.length;i+=4){d[i]=LIFT[d[i]];d[i+1]=LIFT[d[i+1]];d[i+2]=LIFT[d[i+2]]}}
 // print sharpening (unsharp mask on brightness). One float buffer, safe for large photos.
 function usmApply(d,w,h,amt,sig){const THR=.012,CAP=.16,r=Math.max(1,Math.ceil(sig*3)),K=new Float32Array(2*r+1);let t=0;
@@ -1361,7 +1383,7 @@ function getImageDataFromImage(idOrElement){
 {
 const DPI=300,PREV=1100,THUMB=360;
 const $=id=>document.getElementById(id);
-let photos=[],fixUp=true,fixSh=true,fixLift=true,cropMode='4x6',stopFlag=false,busyExport=false,renderToken=0,lastSave=null;
+let photos=[],fixUp=true,fixSh=true,fixLift=true,fixCol='high',cropMode='4x6',stopFlag=false,busyExport=false,renderToken=0,lastSave=null;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MANY=isIOS||/Android/i.test(navigator.userAgent)?30:100; // no hard limit: past this a set may be slow or run out of memory, so say so once
 const CANVAS_MAX=isIOS?16000000:120000000;
@@ -1447,7 +1469,7 @@ self.onmessage=e=>{const m=e.data;try{
  let d=m.d,w=m.w,h=m.h;m.d=null;if(m.rot){const t=rotateCrop(d,w,h,m.rot);d=null;d=t.d;w=t.w;h=t.h}
  if(m.crop){const t=cutBox(d,w,cropBox(w,h,m.crop.ratio,m.crop.cx,m.crop.cy,m.crop.z));d=null;d=t.d;w=t.w;h=t.h}
  if(m.usm)usmApply(d,w,h,m.usm.amt,m.usm.sig);
- if(m.lift)printLift(d);let out=d;d=null;
+ if(m.lift)printLift(d);if(m.boost)printBoost(d,m.boost);let out=d;d=null;
  if(m.encode){const j=encode({data:out,width:w,height:h},92).data;self.postMessage({id:m.id,jpeg:j},[j.buffer])}
  else self.postMessage({id:m.id,px:out,w,h},[out.buffer])}catch(err){self.postMessage({id:m.id,err:String(err&&err.message||err)})}}`;
   worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
@@ -1633,18 +1655,19 @@ function outName(p,used){const base=(p.name.replace(/\.[^.]+$/,'')||'photo')+'_'
 async function gradeFull(p,ex,onProg){
  const pl=plan(p),pc=p.pc,g=geom(p);
  if(pl&&pl.up){const e=await enlarge(p,g,onProg),usm=pl.sharp?usmFor(pc,Math.max(e.w,e.h)):null,d=e.d.slice();
-  const r=await inWorker({d,w:e.w,h:e.h,rot:0,crop:null,usm,lift:liftOn(p),encode:e.w*e.h>CANVAS_MAX},[d.buffer]);return finish(r&&r.jpeg?r.jpeg:await jpegOf(r?{w:r.w,h:r.h,d:r.px}:plain({w:e.w,h:e.h,d:e.d.slice()},usm,p)),ex)}
+  const r=await inWorker({d,w:e.w,h:e.h,rot:0,crop:null,usm,lift:liftOn(p),boost:fixCol,encode:e.w*e.h>CANVAS_MAX},[d.buffer]);return finish(r&&r.jpeg?r.jpeg:await jpegOf(r?{w:r.w,h:r.h,d:r.px}:plain({w:e.w,h:e.h,d:e.d.slice()},usm,p)),ex)}
  const usm=pl&&pl.sharp?usmFor(pc,g.long):null,bm=await bitmapOf(p.file),px=fullPixels(bm);bm.close&&bm.close();
  const crop=useCrop()?{ratio:frameRatio(p),cx:cropOf(p).cx,cy:cropOf(p).cy,z:cropOf(p).z||1}:null;
- const r=await inWorker({d:px.d,w:px.w,h:px.h,rot:g.rot,crop,usm,lift:liftOn(p),encode:g.b.w*g.b.h>CANVAS_MAX},[px.d.buffer]);
+ const r=await inWorker({d:px.d,w:px.w,h:px.h,rot:g.rot,crop,usm,lift:liftOn(p),boost:fixCol,encode:g.b.w*g.b.h>CANVAS_MAX},[px.d.buffer]);
  if(r)return finish(r.jpeg||await jpegOf({w:r.w,h:r.h,d:r.px}),ex);
  let s=px;if(g.rot)s=rotateCrop(s.d,s.w,s.h,g.rot);if(crop)s=cutBox(s.d,s.w,cropBox(s.w,s.h,crop.ratio,crop.cx,crop.cy,crop.z));return finish(await jpegOf(plain(s,usm,p)),ex)}
-function plain(px,usm,p){if(usm)usmApply(px.d,px.w,px.h,usm.amt,usm.sig);if(liftOn(p))printLift(px.d);return px}
+function plain(px,usm,p){if(usm)usmApply(px.d,px.w,px.h,usm.amt,usm.sig);if(liftOn(p))printLift(px.d);printBoost(px.d,fixCol);return px}
 async function jpegOf(px){if(px.w*px.h>CANVAS_MAX){if(!window.encode)throw new Error('This photo is too large for this browser.');return window.encode({data:px.d,width:px.w,height:px.h},92).data}
  const c=cvOf(px),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));c.width=c.height=0;if(!b)throw new Error('This photo is too large for this browser.');return new Uint8Array(await b.arrayBuffer())}
 // ---------- icons ----------
 const P={crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
 sharp:'<path d="M12 4 21 20H3Z"/><path d="M12 4v16"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+drop:'<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z"/>',
 big:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',tilt:'<rect x="5" y="6" width="14" height="12" rx="1.5" transform="rotate(-14 12 12)"/><path d="M1.5 21.5h21"/>',
 grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
 more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>',l:'<path d="m15 5-7 7 7 7"/>',r:'<path d="m9 5 7 7-7 7"/>',up:'<path d="m5 15 7-7 7 7"/>',dn:'<path d="m5 9 7 7 7-7"/>',
@@ -1742,6 +1765,7 @@ function ui(){keep();if(!photos.length||!cur)return;const p=cur,ix=photos.indexO
  document.querySelectorAll('[data-c]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===cropMode));
  const cnt=f=>c||adding?'':`Used on ${photos.filter(q=>{const z=pcNow(q);return z&&f(q,z)}).length}`;
  $('nUp').textContent=cnt((q,z)=>z.low&&upOf(q));$('nSh').textContent=cnt((q,z)=>z.verdict==='soft'&&shOf(q));$('nBr').textContent=cnt(q=>liftOn(q));
+ document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===fixCol));
  for(const [k,v] of [['up',fixUp],['sh',fixSh],['br',fixLift]])document.querySelector(`[data-g=${k}]`).setAttribute('aria-checked',v);
  const ch=photos.filter(changed).length;$('keep').classList.toggle('hide',!ch);$('keepT').textContent=ch===1?'1 photo you changed yourself stays put.':`${ch} photos you changed yourself stay put.`;
  if(stack().includes('grid'))drawGrid();if(topOf()==='fin')drawFin()}
@@ -1833,6 +1857,7 @@ function endTip(){clearTimeout(hintT);if(!hint)return;hint='';if(cur&&cur.ready)
 document.querySelectorAll('.proj').forEach(b=>b.onclick=()=>{seenTips.add('size');snap();endTip();if(topOf()==='set')history.back();else open('set')});$('setX').onclick=()=>history.back();
 $('keepB').onclick=()=>{markChanged=true;if(stack().includes('grid')){history.back()}else backTo('photo',()=>{markChanged=true;open('grid')})};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(busyExport||cropMode===b.dataset.c)return;cropMode=b.dataset.c;if(useCrop())for(const p of photos)if(cropMine(p)){p.recrop=cropMode;p.seen.delete('crop'+cropMode)}showOrig=false;reset0();snap();refresh()});
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(busyExport)return;fixCol=b.dataset.b;snap();ui()});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(busyExport)return;const k=b.dataset.g;if(k==='up')fixUp=!fixUp;else if(k==='sh')fixSh=!fixSh;else fixLift=!fixLift;snap();refresh()});
 const showMore=v=>{$('crop2').classList.toggle('hide',!v);$('szMore').setAttribute('aria-expanded',v);$('szMore').textContent=v?'Less':'More'};
 $('szMore').onclick=()=>showMore($('crop2').classList.contains('hide'));
@@ -1847,7 +1872,7 @@ function drawFin(){keep();const all=finList(),wait=all.some(p=>!pcNow(p))||!!add
    if(ti)p.sOn?x('is straightened','Fixed',pill('tilt','Undo')):x('is tilted','We can straighten it',pill('tilt','Fix','o'))}}
  const h=(good?`<div class="rw"><span class="ok">${I('ck')}</span><div class="x"><b>${good} look${good===1?'s':''} good</b><small>Nothing left to do</small></div></div>`:'')+rows.join('');
  htm($('finL'),h);const n=all.filter(p=>!p.out).length;$('finS').textContent=`${plural(n)}, ${useCrop()?`sized for ${sizeName()} prints`:'not cropped'}${wait?'. Still checking...':''}`;
- $('dl').disabled=!n||busyExport;htm($('dl'),I('save',20)+(finOnly?'Export this photo':`Export ${plural(n)}`));if(!busyExport&&!$('emsg').dataset.err)$('emsg').textContent='Exported as new copies in sRGB, the color format print labs expect. Date and camera are kept, location is removed.'}
+ $('dl').disabled=!n||busyExport;htm($('dl'),I('save',20)+(finOnly?'Export this photo':`Export ${plural(n)}`));if(!busyExport&&!$('emsg').dataset.err)$('emsg').textContent=(fixCol!=='off'?'Colors are a little stronger than on screen, to look right on paper. ':'')+'Exported as new copies in sRGB, the color format print labs expect. Date and camera are kept, location is removed.'}
 $('finL').onclick=e=>{if(busyExport)return;const s=e.target.closest('[data-see]');if(s){const p=photos.find(x=>x.id===s.dataset.see);if(p){select(p);backTo('photo')}return}
  const b=e.target.closest('[data-fin]');if(!b)return;const p=photos.find(x=>x.id===b.dataset.id);if(!p)return;if(b.dataset.fin==='tilt'){p.sOn=!p.sOn;p.finFix=true;refresh()}else{p.out=b.dataset.fin==='out';drawFin()}};
 document.querySelectorAll('.expo').forEach(b=>b.onclick=()=>{finOnly=null;for(const p of photos)p.finFix=false;const s=stack();if(s.at(-1)==='set')backTo(s.at(-2),()=>open('fin'));else open('fin')});
@@ -1886,8 +1911,8 @@ $('svNew').onclick=()=>{askNew(false);const old=photos,n=stack().length;photos=[
 
 // ---------- keep choices across reloads ----------
 const SAVEKEY='fotolab.print.v2';
-function snap(){try{localStorage.setItem(SAVEKEY,JSON.stringify({fixUp,fixSh,fixLift,cropMode,tips:[...seenTips]}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem(SAVEKEY)||'{}')||{};fixUp=d.fixUp!==false;fixSh=d.fixSh!==false;fixLift=d.fixLift!==false;for(const k of d.tips||[])seenTips.add(k);if(Object.hasOwn(SIZES,d.cropMode))cropMode=d.cropMode}catch(e){}
+function snap(){try{localStorage.setItem(SAVEKEY,JSON.stringify({fixUp,fixSh,fixLift,fixCol,cropMode,tips:[...seenTips]}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(SAVEKEY)||'{}')||{};fixUp=d.fixUp!==false;fixSh=d.fixSh!==false;fixLift=d.fixLift!==false;if(['off','low','high'].includes(d.fixCol))fixCol=d.fixCol;for(const k of d.tips||[])seenTips.add(k);if(Object.hasOwn(SIZES,d.cropMode))cropMode=d.cropMode}catch(e){}
 showMore(MORE.includes(cropMode));
 
 // ---------- autosave: photos and edits stay in this browser's own storage, so a reload picks up where you left off ----------
