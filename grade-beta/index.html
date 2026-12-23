@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141311">
-<title>Print prep</title>
+<title>Print Prep</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -124,11 +124,11 @@ b{font-weight:800}
 @media(prefers-reduced-motion:reduce){.view.busy::after{animation-duration:4s}.sw,.sw::after{transition:none}}
 </style></head><body>
 <div id="start">
- <h1>Print prep<span id="ver">beta 18</span></h1>
+ <h1>Print Prep<span id="ver">beta 19</span></h1>
  <p class="lede">Get your photos ready to print. We crop, sharpen and size them for you, and point out any that will not print well.</p>
  <label class="drop" id="drop"><input id="file" type="file" multiple accept="image/*,.heic,.heif"><b class="btn">Add photos</b></label>
  <button class="btn s hide" id="resume"></button><p class="err" id="lmsg" aria-live="polite"></p>
- <footer>Uses <a href="https://github.com/jdeal/jpeg-js">jpeg-js</a> (BSD), <a href="https://github.com/MikeKovarik/exifr">exifr</a>, <a href="https://stuk.github.io/jszip/">JSZip</a> (MIT) and <a href="https://github.com/catdad-experiments/libheif-js">libheif</a> (LGPL-3.0). Print checks use <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT), the <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> face finder by Shiqi Yu (MIT), and <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> by Philip Hofmann (CC BY 4.0). <a href="../">Fotolab</a></footer>
+ <footer>Uses <a href="https://github.com/jdeal/jpeg-js">jpeg-js</a> (BSD), <a href="https://github.com/MikeKovarik/exifr">exifr</a>, <a href="https://stuk.github.io/jszip/">JSZip</a> (MIT) and <a href="https://github.com/catdad-experiments/libheif-js">libheif</a> (LGPL-3.0). Print checks use <a href="https://onnxruntime.ai/">ONNX Runtime Web</a> (MIT), the <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">YuNet</a> face finder by Shiqi Yu (MIT), and <a href="https://openmodeldb.info/models/2x-NomosUni-span-multijpg">2xNomosUni SPAN</a> by Philip Hofmann (CC BY 4.0).</footer>
 </div>
 <div id="app" class="hide">
  <div class="left">
@@ -1616,7 +1616,9 @@ async function runPrint(){if(printBusy){printAgain=true;return}printBusy=true;
    try{await printCheck(p)}catch(e){p.pc={sig:geom(p).sig,err:String(e&&e.message||e),verdict:null};console.warn(e)}
    if(p===cur)draw();else ui();await tick()}
  }while(printAgain)}finally{printBusy=false;ui()}}
-const sizeTag=()=>cropMode==='off'?'print':cropMode==='sq'?'square':cropMode;
+// local date and time, year first, so names sort and never repeat: 2026-12-22_1432
+const stamp=(d=new Date())=>{const q=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${q(d.getMonth()+1)}-${q(d.getDate())}_${q(d.getHours())}${q(d.getMinutes())}`};
+const sizeTag=()=>cropMode==='off'?'nocrop':cropMode==='sq'?'square':cropMode;
 function outName(p,used){const base=(p.name.replace(/\.[^.]+$/,'')||'photo')+'_'+sizeTag();let f=base+'.jpg',i=2;while(used.has(f.toLowerCase()))f=`${base}_${i++}.jpg`;used.add(f.toLowerCase());return f}
 async function gradeFull(p,ex,onProg){
  const pl=plan(p),pc=p.pc,g=geom(p);
@@ -1851,7 +1853,7 @@ $('dl').onclick=async()=>{const list=finList().filter(p=>!p.out);if(!list.length
   if(!files.length){end='Could not prepare these photos.';return}
   $('ebar').style.width='100%';let name,data;
   if(files.length===1){name=files[0].name;data=new Blob([files[0].data],{type:'image/jpeg'})}
-  else{emsg('Packing the zip...');const Z=await zipLib(),z=new Z();for(const f of files)z.file(f.name,f.data,{binary:true});data=await z.generateAsync({type:'blob',compression:'STORE'});name=`Prints_${sizeTag()}_${files.length}_photos.zip`}
+  else{emsg('Packing the zip...');const Z=await zipLib(),z=new Z();for(const f of files)z.file(f.name,f.data,{binary:true});data=await z.generateAsync({type:'blob',compression:'STORE'});name=`PrintPrep_${sizeTag()}_${stamp()}.zip`}
   if(stopFlag){end='Stopped. Nothing was exported.';return}
   window.__lastExport={name,data,count:files.length,fails};lastSave={name,data,files:files.map(f=>new File([f.data],f.name,{type:'image/jpeg'}))};
   const can=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:lastSave.files})}catch(e){return false}})()),share=can&&(isIOS||/Android/i.test(navigator.userAgent));
