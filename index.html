@@ -57,7 +57,7 @@ b{font-weight:800}
 .go{height:48px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap;padding:0 14px;flex:none}
 .go em{font-style:normal;font-size:13px;line-height:21px;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}.go small{font-size:13px;font-weight:600;color:var(--mute)}
 .bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px max(8px,env(safe-area-inset-bottom));position:relative}.bar .go{flex:1;padding:0 6px}
-.topg,.wide{display:none}.rg{display:contents}#newB{margin-top:10px;height:46px;font-size:15px;flex:none}#newQ{margin:auto;border:0;border-radius:20px;padding:22px;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);color-scheme:light}#newQ::backdrop{background:#000a}#newQ b{font-size:20px}#newQ p{margin:6px 0 18px;font-size:15px;font-weight:600;color:var(--mute)}#newQ div{display:flex;gap:10px}#newQ .btn{flex:1;height:48px;font-size:15px}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
+.topg,.wide{display:none}.rg{display:contents}#start.wait{visibility:hidden}#newB{margin-top:10px;height:46px;font-size:15px;flex:none}#newQ{margin:auto;border:0;border-radius:20px;padding:22px;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);color-scheme:light}#newQ::backdrop{background:#000a}#newQ b{font-size:20px}#newQ p{margin:6px 0 18px;font-size:15px;font-weight:600;color:var(--mute)}#newQ div{display:flex;gap:10px}#newQ .btn{flex:1;height:48px;font-size:15px}.left{position:relative;--bh:calc(55px + max(8px,env(safe-area-inset-bottom)))}
 .dr{display:flex;gap:10px;align-items:center}
 .btn{height:54px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0 20px;gap:8px;white-space:nowrap;flex:none}
 .btn.s{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -1652,7 +1652,7 @@ const changed=p=>p.upOn!==undefined||p.shOn!==undefined||p.brOn!==undefined||use
 const plural=n=>`${n} photo${n===1?'':'s'}`;
 
 // ---------- screens: every open layer is one history step, so Back always closes the top one ----------
-let cur=null,showOrig=false,after=null,markChanged=false;
+let waiting=0,cur=null,showOrig=false,after=null,markChanged=false;
 const stack=()=>photos.length&&history.state&&history.state.s||[];
 const topOf=()=>stack().at(-1);
 function open(k){if(topOf()===k)return;history.pushState({s:[...stack(),k]},'');route()}
@@ -1665,12 +1665,12 @@ function route(){const s=stack(),t=s.at(-1),was=lastTop;lastTop=t;
  $('start').classList.toggle('hide',!!s.length);$('app').classList.toggle('hide',!s.length);
  for(const k of ['crop','fin','saved'])$(k).classList.toggle('hide',t!==k);$('app').inert=['crop','fin','saved'].includes(t);
  const a=$('app'),grid=s.includes('grid');a.dataset.base=grid?'grid':'photo';a.toggleAttribute('data-set',t==='set');a.toggleAttribute('data-full',t==='full');if((t==='full')!==(was==='full')){z.s=1;putZ();if(hint){clearTimeout(hintT);hint=''}}if(!grid)markChanged=false;
- $('menu').classList.add('hide');$('resume').classList.toggle('hide',!photos.length);$('resume').textContent=`Back to your ${plural(photos.length)}`;
+ $('menu').classList.add('hide');{const n=photos.length||waiting;$('resume').classList.toggle('hide',!n);$('resume').textContent=`Back to your ${plural(n)}`}
  if(t!=='set')askNew(false);if(was==='crop'&&t!=='crop')refresh();else if(s.length)draw();
  if(t==='grid'&&was!=='grid'){const c=$('grid').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
  if(t==='fin')drawFin()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>backTo('photo'));
-$('resume').onclick=()=>open('photo');
+$('resume').onclick=()=>photos.length?open('photo'):restore();
 
 // ---------- adding photos ----------
 let adding=null;
@@ -1679,12 +1679,14 @@ async function addFiles(list){
  if(!files.length){if(list.length){const m='Those files are not photos.';$('lmsg').textContent=m;if(stack().length)toast(m)}return}
  $('lmsg').textContent='';exifLib().catch(()=>{});const first=!photos.length;
  const slots=files.map(f=>({file:f,name:f.name,id:Math.random().toString(36).slice(2),ready:false,urls:{},seen:new Set()}));photos.push(...slots);
- if(!cur)cur=slots[0];
+ if(!cur)cur=slots[0];hadSet(true);
  if(!stack().length)open('photo');if(had<=MANY&&photos.length>MANY)toast(`${photos.length} photos is a big set and may be slow on this device. Exporting in smaller batches is safer.`);else if(!first)toast(`${plural(slots.length)} added`);
+ return readAll(slots)}
+async function readAll(slots){
  const st=adding||(adding={n:0,done:0});st.n+=slots.length;const bad=[];let next=0;ui();
  async function one(){while(next<slots.length){const p=slots[next++];
   try{const bm=await bitmapOf(p.file);p.W=bm.width;p.H=bm.height;p.prev=scaled(bm,PREV);bm.close&&bm.close();
-   p.meta=readMeta(p.file);try{p.tilt=detectTilt(p.prev.d,p.prev.w,p.prev.h,4)}catch(e){p.tilt=null}if(p.tilt)p.tilt.face=faceCut(p,p.tilt.a);p.sOn=false;p.orig=await toURL(p.prev);p.ready=true;
+   p.meta=readMeta(p.file);try{p.tilt=detectTilt(p.prev.d,p.prev.w,p.prev.h,4)}catch(e){p.tilt=null}if(p.tilt)p.tilt.face=faceCut(p,p.tilt.a);p.sOn=!!(p.sOn&&p.tilt);p.orig=await toURL(p.prev);p.ready=true;storeFile(p);
   }catch(e){console.warn(e);bad.push(p.name);drop(p)}
   st.done++;if(p===cur||cur&&cur.ready===true&&!$('img').getAttribute('src'))draw();else ui();await tick()}}
  await Promise.all([one(),one(),one()]);
@@ -1710,7 +1712,7 @@ function info(p){const pc=pcNow(p);if(!p.ready)return 'Opening...';if(!pc)return
  const up=pc.low&&upOf(p),dpi=pc.low&&!up?Math.round(pc.long/pc.N*DPI):pc.dpi;
  return `${sizeName()}: ${dpi} DPI${up?' after enlarging':''}. `+(pc.short?'Too small for a crisp print at this size. ':'')+(pc.verdict==='sharp'?'Sharp, so left as is.':pc.verdict==='soft'?(shOf(p)?'Slightly soft, so lightly sharpened.':'Slightly soft.'):'Too blurry to fix.')+(p.tilt&&p.tilt.face?' Straightening may trim a face near the edge.':'')}
 const htm=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
-function ui(){if(!photos.length||!cur)return;const p=cur,ix=photos.indexOf(p),pc=pcNow(p),n=photos.length;
+function ui(){keep();if(!photos.length||!cur)return;const p=cur,ix=photos.indexOf(p),pc=pcNow(p),n=photos.length;
  $('pos').textContent=`${ix+1} of ${n}`;for(const k of ['prev','prev2','next','next2'])$(k).disabled=n<2;
  const isPhoto=topOf()==='photo'||topOf()==='full'||topOf()==='set'&&!stack().includes('grid');if(isPhoto)for(const r of reasons(p))p.seen.add(r);
  const todo=photos.filter(unseen).length,here=isPhoto&&reasons(p).length;$('chk').classList.toggle('hide',!todo);htm($('chk'),`<b>${todo}${here?' more':''} to check${I('r',16)}</b>`);
@@ -1786,7 +1788,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menu'))closeMenu()}
 document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const p=cur;$('menu').classList.add('hide');if(!p)return;
  if(b.dataset.act==='reset'){p.sOn=false;p.crop=null;p.recrop=null;p.upOn=p.shOn=p.brOn=undefined;showOrig=false;refresh()}
  else if(b.dataset.act==='save'){finOnly=p;open('fin')}
- else{const i=photos.indexOf(p),last=photos.length===1;drop(p);if(photos.length)draw();toast('Photo removed',()=>{photos.splice(Math.min(i,photos.length),0,p);cur=p;reset1();if(last)open('photo');refresh()});setTimeout(()=>{if(!photos.includes(p)){Object.values(p.urls).forEach(URL.revokeObjectURL);p.urls={};Object.values(renders[p.id]||{}).forEach(URL.revokeObjectURL);delete renders[p.id];for(const k of [...aiPx.keys()])if(k.startsWith(p.id+'|'))aiPx.delete(k)}},8000)}});
+ else{const i=photos.indexOf(p),last=photos.length===1;drop(p);if(photos.length)draw();toast('Photo removed',()=>{photos.splice(Math.min(i,photos.length),0,p);cur=p;reset1();if(last)open('photo');refresh()});setTimeout(()=>{if(!photos.includes(p)){Object.values(p.urls).forEach(URL.revokeObjectURL);p.urls={};Object.values(renders[p.id]||{}).forEach(URL.revokeObjectURL);delete renders[p.id];for(const k of [...aiPx.keys()])if(k.startsWith(p.id+'|'))aiPx.delete(k);dropFile(p)}},8000)}});
 document.addEventListener('keydown',e=>{if($('newQ').open)return;if(e.key==='Escape'&&['set','grid','crop','full'].includes(topOf())){history.back();return}if(!['photo','set','full'].includes(topOf())||stack().includes('grid')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
 // tap (on lift) = photo only and back; hold = original until lift; swipe = next photo; when full size, pinch or scroll to zoom and drag to move
 const isFull=()=>topOf()==='full',wideUi=matchMedia('(min-width:900px),(min-width:640px) and (max-height:500px)');
@@ -1828,7 +1830,7 @@ $('szMore').onclick=()=>showMore($('crop2').classList.contains('hide'));
 
 // ---------- finish and save ----------
 let finOnly=null;const finList=()=>finOnly&&photos.includes(finOnly)?[finOnly]:photos.filter(p=>p.ready);
-function drawFin(){const all=finList(),wait=all.some(p=>!pcNow(p))||!!adding,rows=[];let good=0;
+function drawFin(){keep();const all=finList(),wait=all.some(p=>!pcNow(p))||!!adding,rows=[];let good=0;
  for(const p of all){const pc=pcNow(p),n=photos.indexOf(p)+1,bl=pc&&pc.verdict==='blurry',sh=pc&&pc.short,ti=p.tilt&&(!p.sOn||p.finFix);if(!bl&&!sh&&!ti&&!p.out){good++;continue}
   const x=(t,s,b)=>rows.push(`<div class="rw"><button class="th2" data-see="${p.id}" aria-label="See photo ${n}"><img alt="" src="${thumb(p)}"></button><div class="x"><b>Photo ${n} ${t}</b><small>${s}</small></div>${b}</div>`),pill=(a,t,c='')=>`<button class="pill ${c}" data-fin="${a}" data-id="${p.id}">${t}</button>`;
   if(p.out)x('is left out','It will not be exported',pill('in','Put back'));
@@ -1871,13 +1873,51 @@ $('svDone').onclick=()=>backTo('photo');
 // starting over throws away every edit, so it lives in Settings and asks first
 const askNew=v=>{const d=$('newQ');if(!v){if(d.open)d.close();return}const n=photos.length;$('newP').textContent=n===1?'This clears your photo and any changes you made to it.':`This clears all ${n} photos and any changes you made to them.`;d.showModal();$('newNo').focus()};
 $('newB').onclick=()=>{if(!busyExport)askNew(true)};$('newNo').onclick=()=>askNew(false);$('newQ').onclick=e=>{if(e.target===$('newQ')){const r=$('newQ').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)askNew(false)}};
-$('svNew').onclick=()=>{askNew(false);const old=photos,n=stack().length;photos=[];cur=null;lastSave=null;finOnly=null;reset1();for(const p of old){Object.values(p.urls).forEach(URL.revokeObjectURL);URL.revokeObjectURL(p.orig)}for(const m of Object.values(renders))Object.values(m).forEach(URL.revokeObjectURL);renders={};aiPx.clear();history.go(-n);route()};
+$('svNew').onclick=()=>{askNew(false);const old=photos,n=stack().length;photos=[];cur=null;lastSave=null;finOnly=null;reset1();for(const p of old){Object.values(p.urls).forEach(URL.revokeObjectURL);URL.revokeObjectURL(p.orig)}for(const m of Object.values(renders))Object.values(m).forEach(URL.revokeObjectURL);renders={};aiPx.clear();clearSet();history.go(-n);route()};
 
 // ---------- keep choices across reloads ----------
 const SAVEKEY='fotolab.print.v2';
 function snap(){try{localStorage.setItem(SAVEKEY,JSON.stringify({fixUp,fixSh,fixLift,cropMode,tips:[...seenTips]}))}catch(e){}}
 try{const d=JSON.parse(localStorage.getItem(SAVEKEY)||'{}')||{};fixUp=d.fixUp!==false;fixSh=d.fixSh!==false;fixLift=d.fixLift!==false;for(const k of d.tips||[])seenTips.add(k);if(Object.hasOwn(SIZES,d.cropMode))cropMode=d.cropMode}catch(e){}
-showMore(MORE.includes(cropMode));route();
+showMore(MORE.includes(cropMode));
+
+// ---------- autosave: photos and edits stay in this browser's own storage, so a reload picks up where you left off ----------
+const OPENKEY='printlab.open',EDITS=['sOn','crop','recrop','upOn','shOn','brOn','out'];
+let db=null,keepT=null,lastKept='',saveWarned=false,early=[],owned=false,asked=false,noDb=null;
+function hadSet(v){try{v?localStorage.getItem(OPENKEY)||localStorage.setItem(OPENKEY,'1'):localStorage.removeItem(OPENKEY)}catch(e){}}
+const setFlag=v=>{try{localStorage.setItem(OPENKEY,v)}catch(e){}};
+const act=(store,mode,fn)=>new Promise((ok,no)=>{const x=db.transaction(store,mode),q=fn(x.objectStore(store));x.oncomplete=()=>ok(q&&q.result);x.onerror=x.onabort=()=>no(x.error||new Error('storage'))});
+const openDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('printlab',1);q.onupgradeneeded=()=>{q.result.createObjectStore('files');q.result.createObjectStore('state')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+function saveFailed(e){console.warn('autosave',e);if(saveWarned)return;saveWarned=true;toast('This browser could not save your progress. Keep this tab open until you have exported.')}
+function storeFile(p){if(!db){if(noDb)saveFailed(noDb);else early.push(p);return}if(p.kept||!photos.includes(p))return;act('files','readwrite',s=>s.put(p.file,p.id)).then(()=>{p.kept=true;if(!asked&&navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent)){asked=true;navigator.storage.persist().catch(()=>{})}if(photos.includes(p))keep();else dropFile(p)}).catch(saveFailed)}
+function dropFile(p){if(db&&p.kept){p.kept=false;act('files','readwrite',s=>s.delete(p.id)).catch(()=>{})}}
+function keep(){if(!db||keepT)return;keepT=setTimeout(keepNow,300)}
+function keepNow(){clearTimeout(keepT);keepT=null;if(photos.length)owned=true;if(!db||!owned)return; // never write an empty set before the saved one was read
+ const v={cur:cur&&cur.id,photos:photos.filter(p=>p.kept).map(p=>{const o={id:p.id,name:p.name,seen:[...p.seen]};for(const k of EDITS)if(p[k]!==undefined&&p[k]!==null)o[k]=p[k];return o})},j=JSON.stringify(v);
+ if(j===lastKept)return;lastKept=j;act('state','readwrite',s=>s.put(j,'set')).catch(e=>{lastKept='';saveFailed(e)});if(!photos.length)hadSet(false)}
+function clearSet(){lastKept='';hadSet(false);if(db){act('files','readwrite',s=>s.clear()).catch(()=>{});act('state','readwrite',s=>s.clear()).catch(()=>{})}}
+addEventListener('pagehide',()=>{if(db)keepNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&db)keepNow()});
+async function restore(){const j=await act('state','readonly',s=>s.get('set')).catch(()=>null),v=j&&JSON.parse(j),slots=[];waiting=0;
+ for(const o of v&&v.photos||[]){const file=await act('files','readonly',s=>s.get(o.id)).catch(()=>null);if(file){const p={file,ready:false,urls:{},kept:true};Object.assign(p,o,{seen:new Set(o.seen)});slots.push(p)}}
+ if(!slots.length||photos.length){if(!photos.length)hadSet(false);route();return}
+ setFlag('reading');exifLib().catch(()=>{});photos.push(...slots);cur=slots.find(p=>p.id===v.cur)||slots[0];open('photo');toast(`Picked up where you left off, with ${plural(slots.length)}.`);
+ await readAll(slots);if(photos.length)setFlag('1')}
+// one tab owns the saved set; a second tab works as usual but is not saved
+async function startStore(){let flag=null;try{flag=localStorage.getItem(OPENKEY)}catch(e){}
+ try{if(navigator.locks){const ac=new AbortController(),late=setTimeout(()=>ac.abort(),1500);
+   await new Promise((ok,no)=>navigator.locks.request('printlab-set',{signal:ac.signal},()=>{clearTimeout(late);ok();return new Promise(()=>{})}).catch(no))}
+  db=await openDb()}catch(e){if(e&&e.name==='AbortError'){if(flag&&!photos.length)$('lmsg').textContent='Your photos are open in another tab. Anything added here will not be saved.'}else noDb=e||true;return}
+ const j=await act('state','readonly',s=>s.get('set')).catch(()=>null),v=j?JSON.parse(j).photos.map(o=>o.id):[],mine=()=>new Set([...v,...photos.map(p=>p.id)]);
+ // files without an entry are leftovers from removed photos
+ act('files','readonly',s=>s.getAllKeys()).then(ks=>{const m=mine();for(const k of ks)if(!m.has(k))act('files','readwrite',s=>s.delete(k)).catch(()=>{})}).catch(()=>{});
+ if(photos.length)return; // photos were added before storage was ready: this is a new set
+ if(!v.length){hadSet(false);return}
+ // if the last visit stopped while reading the set, do not walk into the same crash again: offer the button instead
+ if(flag==='reading'){waiting=v.length;setFlag('1');route();return}
+ await restore()}
+try{if(localStorage.getItem(OPENKEY)==='1')$('start').classList.add('wait')}catch(e){}
+route();
+startStore().catch(e=>console.warn('autosave',e)).finally(()=>{$('start').classList.remove('wait');const q=early;early=[];q.forEach(storeFile);if(db&&photos.length)keep()});
 window.__grade={get photos(){return photos},get cur(){return cur},stack,plan,geom,pcNow,get printBusy(){return printBusy},get exporting(){return busyExport}};
 }
 </script>
